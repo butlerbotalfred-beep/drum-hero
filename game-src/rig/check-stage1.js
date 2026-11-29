@@ -55,7 +55,8 @@ const run = name => !only || only.includes(name);
 async function m1a() {
   const r = await fresh(), { page } = r;
   const shape = await page.evaluate(() => ({ screens: [...document.querySelectorAll('.screen')].map(s => s.id), nav: document.querySelectorAll('nav, .tabs, [data-view]').length, views: document.querySelectorAll('.view').length }));
-  check('1.1', 'exactly six screens, v2 tab bar gone', shape.screens.length === 6 && shape.nav === 0 && shape.views === 0, shape);
+  // 2026-11-29: the players screen and Drum school (12-kids.js) are two screens more; the six arcade screens are counted without them.
+  check('1.1', 'exactly six screens, v2 tab bar gone', shape.screens.filter(s => s !== 'who' && s !== 'kids').length === 6 && shape.nav === 0 && shape.views === 0, shape);
 
   // 1.3
   await r.home();

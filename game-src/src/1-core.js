@@ -3,10 +3,37 @@ const $ = id => document.getElementById(id);
 var uiReady = false;          // set once every module has loaded; guards calls into the screens from early code
 // Browser storage can be blocked (a privacy setting, or a full disk). The game then plays from memory: nothing is
 // kept after the page closes, and one message at the start says so (see "Start" at the end of the file).
+// Players: each player has their own songs (My songs), progress, high scores, setlist and settings. The kit mapping and the
+// worship pack are the kit's, so every player shares them. The first player ("main") keeps the keys the game has always
+// used, so the progress made before players existed is that player's, untouched; any other player's keys carry its id.
+const PROFILE_KEY = 'drumhero.profiles.v1';
+const PER_PLAYER = ['drumhero.charts.v1', 'drumhero.play.v2', 'drumhero.play.v1', 'drumhero.log.v1', 'drumhero.set.v1'];
+const profiles = (() => {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) {}
+  if (!p || !Array.isArray(p.list) || !p.list.length) p = { cur: 'main', list: [{ id: 'main', name: 'Michael', col: 'snare' }, { id: 'joshua', name: 'Joshua', col: 'tom1', kid: true }] };
+  if (!p.list.some(x => x.id === p.cur)) p.cur = p.list[0].id;
+  return p;
+})();
+// A player with no settings yet starts with the first player's kit settings (latency, sound, menu pads); progress starts empty.
+const KIT_PREFS = ['latency', 'midiOut', 'backing', 'backVol', 'audVol', 'padSounds', 'padForward', 'menuPads', 'flat', 'fxLow', 'full'];
+function seedPlayer(id, from) {
+  const k = playerKey('drumhero.play.v2', id);
+  try {
+    if (localStorage.getItem(k) != null) return;
+    const src = from || JSON.parse(localStorage.getItem('drumhero.play.v2')) || {}, seed = {};
+    for (const f of KIT_PREFS) if (src[f] !== undefined) seed[f] = src[f];
+    localStorage.setItem(k, JSON.stringify(seed));
+  } catch (e) {}
+}
+const player = () => profiles.list.find(x => x.id === profiles.cur) || profiles.list[0];
+const playerKey = (k, id = profiles.cur) => id === 'main' || !PER_PLAYER.includes(k) ? k : 'drumhero.u.' + id + '.' + k.slice(9);
+const saveProfiles = () => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles)); } catch (e) {} };
+for (const p of profiles.list) if (p.id !== 'main') seedPlayer(p.id);
 const store = {
   ok: (() => { try { localStorage.setItem('drumhero.probe', '1'); localStorage.removeItem('drumhero.probe'); return true; } catch (e) { return false; } })(),
-  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(playerKey(k))); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(playerKey(k), JSON.stringify(v)); } catch (e) {} },
 };
 
 // "cym" pads are drawn as cymbals, the rest as drum heads.

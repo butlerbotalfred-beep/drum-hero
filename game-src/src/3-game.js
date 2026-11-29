@@ -97,8 +97,9 @@ function rememberReady() {
 
 // ---------- Game state ----------
 // Timing windows, ms either side of the note, by the Timing setting (Easy, Medium, Hard). Beyond `ok` a note is missed.
-const WIN_LEVELS = { easy: { perfect: 45, good: 70, ok: 100 }, medium: { perfect: 35, good: 60, ok: 85 }, hard: { perfect: 25, good: 50, ok: 75 } };
-const winNow = () => WIN_LEVELS[typeof prefs === 'object' && prefs && prefs.level] || WIN_LEVELS.medium;
+const WIN_LEVELS = { easy: { perfect: 45, good: 70, ok: 100 }, medium: { perfect: 35, good: 60, ok: 85 }, hard: { perfect: 25, good: 50, ok: 75 },
+  kid: { perfect: 80, good: 130, ok: 190 } };   // Drum school (a young player's lessons): very forgiving
+const winNow = () => game && game.chart && game.chart.kid ? WIN_LEVELS.kid : WIN_LEVELS[typeof prefs === 'object' && prefs && prefs.level] || WIN_LEVELS.medium;
 const WIN = { get perfect() { return winNow().perfect; }, get good() { return winNow().good; }, get ok() { return winNow().ok; } };
 const POINTS = { perfect: 100, good: 70, ok: 40 };
 let game = null, lastRun = null;   // lastRun: the run that just ended, kept for the checks in rig/
@@ -139,7 +140,7 @@ function startGame(o = {}) {
     start: performance.now() + run.beatMs * countBeats + 300,
     score: 0, streak: 0, best: 0, extra: 0, nextClick: 0, nextNote: 0, missPtr: 0, firstVis: 0,
     flashes: {}, fx: [], fxAll: [], parts: [], partsMade: 0, shakes: 0, shakeAt: 0, frameNo: 0, ft: [], dirty: true, lvl: {}, level: 0, levelAt: 0, lastSeek: 0, audLead: audLeadMemo,
-    dynTol: o.calib ? 0 : prefs.dyn, lat: o.calib ? 0 : prefs.latency,
+    dynTol: o.calib || chart.kid ? 0 : prefs.dyn, lat: o.calib ? 0 : prefs.latency,
     whole: conf.from === 0 && conf.to === chart.bars, rangeName: conf.rangeName, mode: conf.mode,
     useAudio: !o.calib && !!chart.audioName && !!songAudio.src,
     // Chart time is piecewise: the tempo ladder can change the tempo between passes.
@@ -189,7 +190,7 @@ function muteRun(g) {
 const PAUSE_ACTS = ['Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', 'Quit'];
 // "Next level" is offered only in a build-up level, and only once the next level is open.
 const nextOpen = g => { const b = g.conf.build; if (!b || b.i + 1 >= b.n) return false; const { r } = buildRec(g.chart); return buildOpen(r, b.i + 1); };
-function pauseList(g) { PAUSE_ACTS.length = 0; PAUSE_ACTS.push('Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', ...(nextOpen(g) ? ['Next'] : []), 'Quit'); if (g.menu >= PAUSE_ACTS.length) g.menu = 0; }
+function pauseList(g) { PAUSE_ACTS.length = 0; if (g.chart.kid) { PAUSE_ACTS.push('Resume', 'Restart', 'Quit'); if (g.menu >= PAUSE_ACTS.length) g.menu = 0; return; } PAUSE_ACTS.push('Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', ...(nextOpen(g) ? ['Next'] : []), 'Quit'); if (g.menu >= PAUSE_ACTS.length) g.menu = 0; }
 // The tempo being played (or, paused, where the song stopped). In a ramp it differs from pass to pass.
 function curTempo(g) {
   if (!g.ramp) return g.curBpm || g.bpm;
@@ -573,7 +574,7 @@ function pauseAct(i) {
   if (!g || !g.paused) return;
   const name = PAUSE_ACTS[i];
   if (name === 'Resume') return resumeGame();
-  if (name === 'Quit') return go(g.calib ? 'settings' : 'ready', { keep: true });
+  if (name === 'Quit') return go(g.chart.kid ? 'kids' : g.calib ? 'settings' : 'ready', { keep: true });
   if (name === 'Ramp') { prefs.ramp = !prefs.ramp; savePrefs(); return showPause(true); }
   if (name === 'Next') { if (!nextOpen(g)) return; buildPrep(cur, g.conf.build.i + 1); return buildGo(g.chart, g.conf.build.i + 1, g.conf.bpm); }
   // Click goes round: off, on the beat (×1), then each beat split in 2, 3 or 4.
@@ -1464,6 +1465,7 @@ function frame(ts) {
   // Count-in number, counting up through one bar.
   const cn = songT >= g.countFrom && songT < g.countTo ? Math.min(g.countBeats, Math.floor((songT - g.countFrom) / g.cBeat) + 1) : 0;
   setText('countNum', cn ? String(cn) : '');
+  if (g.chart.kid && typeof kidCount === 'function') kidCount(g, songT);
   const names = songT < g.countTo;
   if (hudLast.names !== true) { hudLast.names = true; $('laneNames').hidden = false; }   // lane plaques stay on (voxel skin)
   const passNo = g.passT.filter(t => t <= songT).length;
@@ -1589,6 +1591,7 @@ function finishRun(g) {
     stars, off: avgOff, whole: g.whole, range: g.rangeName, dur: Math.round(g.end / 1000), secs: secs.map(s => ({ name: s.name, eff: s.eff, i: s.i })) });
   runLog = trimLog(runLog);
   store.set(LOG_KEY, runLog);
+  if (g.chart.kid) return go('kids', { result: lastResult });
   go('results');
 }
 
