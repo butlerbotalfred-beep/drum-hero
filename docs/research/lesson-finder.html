@@ -1,0 +1,122 @@
+<title>Drum Hero Lesson Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column; toolbar of filters, then a ranked table. Fit rating drawn as five kit-pad dots. */
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --fg:#1b1f27; --muted:#5d6675; --line:#dfe3ea;
+  --accent:#d9343a; /* snare red */
+  --kick:#e08a1e; --tom:#2f8f4e; --cym:#2f6fd0; --hat:#c9a400;
+  --chip:#eef0f4; --chip-on:#1b1f27; --chip-on-fg:#ffffff;
+  --display:"Barlow Condensed", "Arial Narrow", sans-serif;
+  --body:Inter, system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --panel:#1a1e26; --fg:#e8ebf0; --muted:#9aa3b2; --line:#2b313c;
+  --accent:#ff5a5f; --kick:#f0a043; --tom:#4fbf72; --cym:#5c95f0; --hat:#e3c23a;
+  --chip:#242a34; --chip-on:#e8ebf0; --chip-on-fg:#12151b; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#12151b; --panel:#1a1e26; --fg:#e8ebf0; --muted:#9aa3b2; --line:#2b313c;
+  --accent:#ff5a5f; --kick:#f0a043; --tom:#4fbf72; --cym:#5c95f0; --hat:#e3c23a;
+  --chip:#242a34; --chip-on:#e8ebf0; --chip-on-fg:#12151b; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:grid;gap:20px}
+h1{font-family:var(--display);font-size:2.4rem;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+h1 span{color:var(--accent)}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.85rem;color:var(--muted)}
+.key b{color:var(--fg);font-weight:600}
+.bar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-width:70px}
+.chip{border:0;background:var(--chip);color:var(--fg);font:500 .85rem var(--body);padding:6px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg)}
+.chip:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=search]{flex:1 1 220px;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.count{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.88rem}
+th{font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;width:3ch}
+td a{color:var(--fg);font-weight:600;text-decoration:none}
+td a:hover{color:var(--accent);text-decoration:underline}
+.sub{color:var(--muted);font-size:.8rem}
+.dots{display:inline-flex;gap:3px;white-space:nowrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+.f5 i{background:var(--tom)} .f4 i{background:var(--cym)} .f3 i{background:var(--hat)} .f2 i,.f1 i{background:var(--kick)}
+.dots i.off{background:var(--line)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:4px;background:var(--chip);margin-top:4px}
+.tag.w{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg)}
+.note{font-size:.82rem;color:var(--muted);max-width:68ch}
+.warn{border-left:3px solid var(--accent);padding:8px 12px;background:var(--panel);border-radius:0 8px 8px 0;font-size:.88rem}
+@media (max-width:560px){h1{font-size:2rem}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Drum Hero <span>Lesson Finder</span></h1>
+    <p class="lede">Free video drum lessons ranked by how easily each one turns into a Drum Hero chart. Worship and CCM grooves, fills, builds and song parts, plus all 40 PAS rudiments. Researched 22 November 2026.</p>
+  </header>
+
+  <div class="key" aria-label="Fit rating key">
+    <span><b>Fit 5</b> notation and tempo given, chart it directly</span>
+    <span><b>Fit 4</b> notation given, tap the tempo yourself</span>
+    <span><b>Fit 3</b> clear video, chart it by ear</span>
+    <span><b>Fit 1–2</b> background or hard to chart</span>
+  </div>
+
+  <div class="bar">
+    <div class="row"><span class="lab">Type</span><div class="row" id="cats"></div></div>
+    <div class="row"><span class="lab">Fit</span><div class="row" id="fits"></div>
+      <button class="chip" id="wonly" aria-pressed="false">Worship only</button></div>
+    <div class="row"><span class="lab">Search</span><input type="search" id="q" placeholder="Song, creator, 6/8, paradiddle…" aria-label="Search lessons"><span class="count" id="count"></span></div>
+  </div>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>#</th><th>Lesson</th><th>Fit</th><th>Type</th><th>Tempo / meter</th><th>Notation</th><th>Notes</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="7">Loading lessons…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="warn">Skip <b>github.com/Nathan903/WorshipDrumScores</b>. Its owner describes it as scores "made / collected / pirated".</div>
+  <p class="note">Tempos marked "per Worship Online" are the original recordings' BPMs from Worship Online's published song table; a simplified tutorial may play a little slower. "Not stated" means the page or video description gave no number. Song arrangements are copyrighted even when posted free, so charting them is for your own practice only. OnlineDrummer allows printing its PDFs for personal use and forbids copying or redistributing them. Reddit could not be reached from this research setup, so no Reddit threads are included.</p>
+</div>
+
+<script>
+const CATS=["All","Song","Groove","Fill","Build / dynamics","Rudiment","Reading / timing","Platform","Tips"];
+let data=[],cat="All",minFit=1,wonly=false,q="";
+const $=s=>document.querySelector(s);
+function chips(){
+  $("#cats").innerHTML=CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+  $("#fits").innerHTML=[[1,"Any"],[3,"3+"],[4,"4+"],[5,"5 only"]].map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${v===minFit}">${l}</button>`).join("");
+  $("#wonly").setAttribute("aria-pressed",wonly);
+}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function dots(f){return `<span class="dots f${f}" title="Fit ${f} of 5">`+[1,2,3,4,5].map(i=>`<i class="${i>f?'off':''}"></i>`).join("")+`</span>`}
+function render(){
+  const qq=q.toLowerCase();
+  const rows=data.filter(r=>(cat==="All"||r.category===cat||(cat==="Reading / timing"&&r.category==="Technique"))&&r.fit>=minFit&&(!wonly||r.worship)&&(!qq||(r.title+" "+r.creator+" "+r.meter+" "+r.tempo+" "+r.notes+" "+r.notation).toLowerCase().includes(qq)));
+  $("#count").textContent=`${rows.length} of ${data.length}`;
+  $("#tb").innerHTML=rows.length?rows.map((r,i)=>`<tr>
+    <td class="n">${i+1}</td>
+    <td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="sub">${esc(r.creator)} · ${esc(r.level)}</div></td>
+    <td>${dots(r.fit)}</td>
+    <td>${esc(r.category)}${r.worship?'<br><span class="tag w">worship</span>':''}</td>
+    <td>${esc(r.tempo)}<div class="sub">${esc(r.meter)}</div></td>
+    <td>${esc(r.notation)}</td>
+    <td class="sub">${esc(r.notes)}</td></tr>`).join(""):`<tr><td colspan="7">No lessons match. Clear the search or pick "Any" fit.</td></tr>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.c){cat=b.dataset.c}else if(b.dataset.f){minFit=+b.dataset.f}else if(b.id==="wonly"){wonly=!wonly}else return;
+  chips();render();
+});
+$("#q").addEventListener("input",e=>{q=e.target.value;render()});
+chips();
+fetch("rows.json").then(r=>r.json()).then(d=>{data=d;render()}).catch(()=>{$("#tb").innerHTML='<tr><td colspan="7">The lesson list did not load. Reload the page.</td></tr>'});
+</script>

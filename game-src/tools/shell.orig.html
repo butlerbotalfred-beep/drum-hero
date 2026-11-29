@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Hero</title>
+<style>
+  :root {
+    --bg: #0b0d13; --panel: #151924; --panel2: #1d2231; --line: #2c3345; --text: #f1f3f8; --muted: #9aa3b8;
+    --kick: #ff8a1f; --snare: #e8333b; --tom1: #f5d020; --tom2: #2f7bff; --tom3: #22c55e;
+    --hihat: #f5d020; --ride: #2f7bff; --crash1: #22c55e; --crash2: #a855f7;
+    --focus: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  /* One rem is 16 px in a 1280 px window and grows with the window, so nothing in a menu is ever under 16 px. */
+  html { font-size: clamp(16px, 1.25vw, 26px); height: 100%; }
+  body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 1rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: #9cc3ff; }
+  button, select, input[type=text], input[type=number] { background: var(--panel2); color: var(--text); border: 2px solid var(--line); border-radius: .5rem; padding: .35rem .8rem; font: inherit; }
+  button { cursor: pointer; }
+  svg { width: 100%; height: auto; display: block; }
+
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #1a2033 0%, var(--bg) 60%); }
+  .screen[hidden] { display: none; }
+  /* A message strip at the top pushes a menu screen down instead of covering it, so it can never sit on the focused item. */
+  .screen.menu { top: var(--bn, 0px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem .5rem; flex: none; }
+  .top h1 { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: .14em; }
+  .top h1 span { color: var(--snare); }
+  .top .right { display: flex; align-items: center; gap: .8rem; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .8rem; border-radius: 2rem; background: var(--panel); border: 2px solid var(--line); color: var(--muted); }
+  .dot { width: .7rem; height: .7rem; border-radius: 50%; background: #566; display: inline-block; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 .5rem #22c55e; }
+  .banner { position: fixed; z-index: 9; left: 0; right: 0; top: 0; padding: .4rem 1.5rem; text-align: center; overflow-wrap: anywhere; background: #3a1d1f; border-bottom: 2px solid var(--snare); display: none; }
+
+  /* The pad legend at the bottom of every menu screen. */
+  .legend { flex: none; display: flex; justify-content: center; gap: 2rem; padding: .6rem 1rem .9rem; min-height: 2.9rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; cursor: pointer; }
+  .legend b { color: var(--text); font-weight: 700; }
+  .sw { width: 1rem; height: 1rem; border-radius: 50%; display: inline-block; flex: none; }
+  .sw.cym { border-radius: .15rem; transform: rotate(45deg) scale(.85); }
+
+  /* Focus: exactly one element on a menu screen carries .focus. */
+  .f { cursor: pointer; border: 3px solid transparent; outline: none; }
+  .f.focus { border-color: var(--focus); background: #2a3350; box-shadow: 0 0 1.2rem rgba(255,255,255,.28); }
+  /* The focused row of any list is 1.8 rem (28.8 px in a 1280 px window), every word of it. Rows keep room for that, so nothing jumps. */
+  .head.focus, .cat.focus, .line.focus, .line.focus small, .song.focus .ti, .song.focus .stars, .song.focus .bpm,
+  .opt.focus, .opt.focus .st, .sec.focus, .row.focus, .tile.focus i, .btnrow .f.focus, td .f.focus, input.focus, select.focus { font-size: 1.8rem; }
+  .btnrow .f.focus, td .f.focus { line-height: 1.15; }
+  /* A song title is 1.4 rem (22.4 px in a 1280 px window) or more wherever it is shown, Settings included. */
+  .sgt, #edTitle { font-size: 1.4rem; }
+  #edTitle.focus { font-size: 1.8rem; }
+  /* In a table a long title is cut on one line, so every row of the table has the same height. */
+  td.sgt { max-width: 0; width: 38%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #editor input[type=text] { max-width: 58vw; }
+  /* A field being typed in carries the focus mark itself, in place of the browser's own ring. */
+  input:focus, select:focus { outline: none; }
+  input.focus, select.focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* Home */
+  #home .tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 1.2rem; padding: 1rem 2rem; }
+  .tile { min-width: 0; overflow: hidden; border-radius: 1.2rem; background: var(--panel); padding: 1.2rem 1.6rem; display: flex; flex-direction: column; justify-content: center; min-height: 0; border-left: .7rem solid var(--c, var(--line)) !important; }
+  .tile b { font-size: 2.3rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
+  .tile i { font-style: normal; color: var(--muted); font-size: 1.3rem; margin-top: .3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tContinue { grid-row: 1 / span 3; }
+  #tContinue b { font-size: 3.4rem; }
+  #tContinue i { font-size: 1.8rem; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+  #tContinue #contPath { font-size: 1.3rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .9rem; }
+  #contPath .stars { color: var(--hihat); }
+  #tContinue.focus #contPath, #tContinue.focus #contPath * { font-size: 1.8rem; }
+  .gear { border-radius: 2rem; padding: .1rem 1.2rem; background: var(--panel); color: var(--text); font-weight: 700; font-size: 1.8rem; line-height: 1.2; }
+
+  /* Library */
+  #library .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 25% 1fr; gap: 1.2rem; padding: .3rem 2rem .3rem; }
+  #rail { display: flex; flex-direction: column; gap: .3rem; min-height: 0; overflow: hidden; padding-bottom: 3px; }
+  #rail > * { flex: none; overflow-wrap: anywhere; }
+  .head { font-size: 1.8rem; line-height: 1.1; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: .35rem .9rem; border-radius: .7rem; background: var(--panel); }
+  .head.open { color: var(--tom1); }
+  .cat { font-size: 1.15rem; line-height: 1.1; font-weight: 600; padding: .2rem .9rem .2rem 1.8rem; min-height: 2.8rem; display: flex; align-items: center; border-radius: .7rem; color: var(--muted); }
+  .cat.focus { color: var(--text); }
+  .cat.open { color: var(--text); border-left-color: var(--tom1); }
+  /* Eight equal rows, sized by the page itself: the list is right from its very first drawing. */
+  #rows { min-height: 0; overflow: hidden; display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); position: relative; padding-right: .8rem; }
+  .thumb { position: absolute; right: 0; width: .3rem; border-radius: .2rem; background: var(--muted); opacity: .6; }
+  .song { display: grid; grid-template-columns: minmax(0, 1fr) 5.2rem 9.8rem 7.4rem; align-items: center; gap: .6rem; padding: 0 1.2rem; border-radius: .8rem; min-height: 0; overflow: hidden; }
+  /* A long title takes a second line instead of being cut. */
+  .song .ti { font-size: 1.4rem; line-height: 1.18; padding-bottom: .08em; font-weight: 700; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .pips { display: inline-flex; gap: .3rem; }
+  .pips u { width: .8rem; height: .8rem; border-radius: 50%; background: var(--line); display: inline-block; }
+  .pips u.on { background: var(--kick); }
+  .focus .pips u:not(.on) { background: #56607c; }
+  .stars { color: var(--hihat); letter-spacing: .08em; font-size: 1.15rem; white-space: nowrap; }
+  .song .bpm { text-align: right; color: var(--muted); font-size: 1.1rem; white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 1.3rem; padding: 1.2rem; grid-row: 1 / -1; }
+  #libInfoBox { flex: 1; min-height: 0; overflow: hidden; padding: .5rem 2rem; display: flex; flex-direction: column; gap: .5rem; }
+  #libInfoBox h2 { margin: 0; font-size: 2rem; overflow-wrap: anywhere; }
+  #libInfoBox > * { flex: none; }
+  #libInfoBox p { margin: 0; font-size: 1.3rem; max-width: 46rem; }
+  .line { font-size: 1.2rem; line-height: 1.15; font-weight: 600; padding: .45rem .9rem; border-radius: .7rem; background: var(--panel); max-width: 60rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line.focus { white-space: normal; overflow-wrap: anywhere; }
+  .lines { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .line small { color: var(--muted); font-size: 1rem; font-weight: 400; }
+
+  /* Ready */
+  #ready .body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem; padding: 1rem 2rem; align-items: center; }
+  #ready h2 { margin: 0 0 .6rem; font-size: 3rem; line-height: 1.05; font-weight: 900; overflow-wrap: anywhere; }
+  #ready .facts { color: var(--muted); font-size: 1.3rem; display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+  .opts { display: flex; flex-direction: column; gap: .7rem; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .4rem 1.2rem; min-height: 4rem; border-radius: .9rem; background: var(--panel); font-size: 1.4rem; line-height: 1.15; }
+  .opt span { color: var(--muted); font-weight: 600; }
+  .opt b { font-weight: 800; display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+  .opt.off { opacity: .45; }
+  .opt.adj b { color: var(--tom1); }
+  .opt .st { padding: 0 .6rem; font-size: 1.2rem; line-height: 1.6; border-radius: .4rem; }
+  .opt .st { visibility: hidden; }
+  .opt.focus .st, .opt:hover .st { visibility: visible; }
+  .opt.off .st { visibility: hidden; }
+  .opt.focus .st { padding: 0 .45rem; line-height: 1.15; }
+  .opt.focus b { gap: .4rem; }
+  .opt.go { justify-content: center; font-size: 2.4rem; font-weight: 900; letter-spacing: .1em; background: var(--snare); padding: 1rem; }
+  .opt.go.focus { background: #ff4a53; }
+
+  /* Play */
+  #play { background: #05060a; }
+  #highway { display: block; width: 100vw; height: 100vh; }
+  .hud { position: absolute; top: calc(1rem + var(--bn, 0px)); left: 1.5rem; right: 1.5rem; display: flex; justify-content: space-between; pointer-events: none; font-weight: 800; font-size: 1.3rem; }
+  .hud .big { font-size: 2.4rem; line-height: 1.1; }
+  .hud .mult { font-size: 2.2rem; line-height: 1.1; color: var(--hihat); }
+  .hud .hr { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
+  .hud .hl { display: flex; flex-direction: column; gap: .3rem; }
+  #multMeter { width: 9rem; height: .7rem; border-radius: .4rem; background: #1d2231; overflow: hidden;
+    background-image: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #05060a calc(10% - 2px) 10%); }
+  #multMeter i { display: block; height: 100%; width: 0; background: var(--hihat); mix-blend-mode: lighten; }
+  #starMeter { display: flex; gap: .25rem; }
+  #starMeter u { width: 1.7rem; height: 1.7rem; background: #2c3345; display: block; text-decoration: none;
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  #starMeter u i { display: block; height: 100%; width: 0; background: var(--hihat); }
+  #passTag { font-size: 1.1rem; color: var(--muted); }
+  #passStars, #resPasses { display: flex; flex-wrap: wrap; gap: .3rem .8rem; justify-content: flex-end; max-width: 22rem; }
+  #resPasses { justify-content: center; max-width: none; margin: .2rem 0 .4rem; }
+  .ps { display: inline-flex; gap: .1rem; }
+  .ps u { width: .85rem; height: .85rem; background: #2c3345; display: block;
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .ps u.on { background: var(--hihat); }
+  #resPasses .ps u { width: 1.1rem; height: 1.1rem; }
+  #resPasses.many { gap: .2rem .6rem; }
+  #resPasses.many .ps u { width: .6rem; height: .6rem; }
+  #sectionTag { position: absolute; top: calc(1rem + var(--bn, 0px)); left: 50%; transform: translateX(-50%); pointer-events: none; text-align: center; font-weight: 900; font-size: 1.6rem; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 0 .5rem #05060a; }
+  #countNum { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); pointer-events: none; font-size: 9rem; font-weight: 900; line-height: 1; text-shadow: 0 0 1rem #05060a; }
+  #laneNames { position: absolute; inset: 0; pointer-events: none; }
+  #laneNames span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 700; color: var(--muted); }
+  #quit { position: absolute; right: 1rem; bottom: 1rem; opacity: .55; padding: .5rem .7rem; display: flex; gap: .3rem; }
+  #quit i { display: block; width: .35rem; height: 1.1rem; background: var(--text); border-radius: 2px; }
+  #play.paused #quit, #play.paused #countNum { display: none; }
+  #pause { position: absolute; left: 0; right: 0; top: var(--bn, 0px); bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; background: rgba(5, 6, 10, .82); }
+  #pause[hidden] { display: none; }
+  #pauseLine { font-size: 2.4rem; font-weight: 900; text-align: center; padding: 0 2rem; }
+  #play .legend { position: absolute; left: 0; right: 0; bottom: 0; }
+  #play .legend:empty { display: none; }
+
+  /* Results */
+  #results .body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem 2rem; text-align: center; overflow: hidden; }
+  #results h2 { margin: 0; font-size: 2rem; font-weight: 800; }
+  #resStars { font-size: 5rem; line-height: 1; color: var(--hihat); letter-spacing: .1em; }
+  #resScore { font-size: 3rem; font-weight: 900; }
+  #resLine { font-size: 1.4rem; color: var(--muted); }
+  #resBest { font-size: 1.4rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #05060a; background: var(--hihat); border-radius: .6rem; padding: .1rem 1rem; }
+  #resHint { font-size: 1.4rem; font-weight: 700; color: #ffb36b; }
+  #resMore .vs { color: var(--muted); white-space: nowrap; }
+  #resMore .hd td { color: var(--muted); }
+  .tally { display: flex; gap: .8rem; }
+  .tally div { background: var(--panel); border-radius: .7rem; padding: .5rem 1.1rem; min-width: 6.5rem; color: var(--muted); }
+  .tally b { display: block; font-size: 1.8rem; color: var(--text); }
+  .acts { display: flex; gap: 1rem; }
+  .act { font-size: 1.8rem; font-weight: 800; padding: .6rem 1.8rem; border-radius: .9rem; background: var(--panel); }
+  #resMore { width: min(64rem, 100%); overflow: hidden; text-align: left; background: var(--panel); border-radius: .8rem; padding: .5rem 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-items: start; }
+  #resMore td { padding: .2rem .3rem; }
+  #resMore .secgrid { display: grid; grid-auto-flow: column; gap: .15rem .9rem; }
+  #resMore .secgrid div { display: flex; justify-content: space-between; gap: .4rem; min-width: 0; }
+  #resMore .secgrid span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  /* Settings */
+  #settings .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 16rem 1fr; gap: 1.2rem; padding: .3rem 2rem; }
+  #setRail { display: flex; flex-direction: column; gap: .3rem; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 3px; }
+  .sec { font-size: 1.2rem; line-height: 1.15; font-weight: 800; padding: .2rem .9rem; min-height: 2.8rem; display: flex; align-items: center; flex: none; border-radius: .7rem; background: var(--panel); }
+  .sec.open { color: var(--tom1); }
+  /* A list that runs past the window fades out at the cut edge, so it is plain there is more (Settings rail and pane). */
+  .more-b { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); }
+  .more-t { -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(to top, #000 calc(100% - 1.6rem), transparent); }
+  .more-t.more-b { -webkit-mask-image: linear-gradient(transparent, #000 1.6rem, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(transparent, #000 1.6rem, #000 calc(100% - 1.6rem), transparent); }
+  /* My songs: one line per song, its title and a short line on the left, Play and More on the right. */
+  .songcard { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; }
+  .songcard .btnrow { flex-wrap: nowrap; }
+  .sginfo { display: flex; flex-direction: column; min-width: 0; }
+  .sginfo .note { margin: 0; }
+  #setPane { min-height: 0; overflow: auto; padding-right: .5rem; padding-bottom: 3px; display: flex; flex-direction: column; gap: .5rem; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .3rem 1rem; min-height: 3.5rem; border-radius: .8rem; background: var(--panel); font-size: 1.2rem; line-height: 1.15; flex: none; }
+  .row span { font-weight: 600; }
+  .row b { display: flex; align-items: center; gap: .5rem; font-weight: 800; white-space: nowrap; }
+  .row.adj b { color: var(--tom1); }
+  .row .st { padding: 0 .6rem; line-height: 1.5; border-radius: .4rem; }
+  .row.focus .st { line-height: 1.2; }
+  .btnrow { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; flex: none; }
+  .btnrow .f, td .f { border-radius: .6rem; background: var(--panel2); padding: .3rem .8rem; font-weight: 700; display: inline-block; }
+  .note { color: var(--muted); margin: .2rem 0; flex: none; }
+  .box { background: var(--panel); border-radius: .8rem; padding: .7rem 1rem; flex: none; }
+  .box h3 { margin: 0 0 .4rem; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: .35rem .3rem; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.notes { color: var(--muted); font-family: ui-monospace, monospace; }
+  .swatch { width: .9rem; height: .9rem; display: inline-block; border-radius: 50%; margin-right: .4rem; vertical-align: -.08rem; }
+  .swatch.cym { border-radius: .12rem; transform: rotate(45deg); }
+  .kitgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .8rem; }
+  .pad { transition: filter .08s; }
+  .pad .face { fill-opacity: .22; stroke-width: 4; }
+  .pad.hit .face { fill-opacity: .95; }
+  .pad.hit { filter: drop-shadow(0 0 14px currentColor); }
+  .pad.learning .face { stroke-dasharray: 8 6; animation: spin 1s linear infinite; }
+  @keyframes spin { to { stroke-dashoffset: -28; } }
+  .pad text { fill: var(--text); font-size: 30px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  .meter { height: .4rem; background: var(--line); border-radius: .2rem; overflow: hidden; margin-top: .5rem; }
+  .meter div { height: 100%; width: 0; background: var(--text); transition: width .1s; }
+  #log { font-family: ui-monospace, monospace; color: var(--muted); height: 9rem; overflow-y: auto; white-space: pre; }
+  .tag { padding: .1rem .6rem; border-radius: 1rem; background: var(--line); white-space: nowrap; }
+  .tag.rush { background: #4a2a10; color: #ffb36b; }
+  .tag.drag { background: #102a4a; color: #8ab8ff; }
+  .tag.good { background: #123a22; color: #7be0a0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem; }
+  .kpis div { background: var(--panel); border-radius: .8rem; padding: .7rem; color: var(--muted); }
+  .kpis b { display: block; font-size: 1.8rem; color: var(--text); }
+  .days { display: flex; align-items: flex-end; gap: .4rem; height: 9rem; border-bottom: 2px solid var(--line); }
+  .days u { flex: 1; min-height: 2px; background: var(--tom1); border-radius: .2rem .2rem 0 0; display: block; }
+  .days u.today { background: var(--kick); }
+  .rmeter { display: inline-block; width: 9rem; height: .7rem; border-radius: .35rem; background: var(--line); overflow: hidden; vertical-align: middle; margin: 0 .5rem; }
+  .rmeter i { display: block; height: 100%; background: var(--tom2); }
+  .bar2 { height: .5rem; background: var(--line); border-radius: .25rem; overflow: hidden; min-width: 6rem; }
+  .bar2 i { display: block; height: 100%; background: #22c55e; }
+  /* Chart editor (mouse only) */
+  #edGrid { overflow-x: auto; user-select: none; margin-top: .6rem; }
+  .edrow { display: flex; align-items: center; height: 1.5rem; }
+  .edrow .lab { width: 8.5rem; flex: none; color: var(--muted); white-space: nowrap; }
+  .edcell { width: 15px; height: 20px; flex: none; border: 1px solid #1b1f28; background: #0c0f15; cursor: pointer; }
+  .edcell.beat { border-left-color: #3a4152; }
+  .edcell.bar { border-left: 2px solid #8a91a3; }
+  .edcell.on { background: var(--c); }
+  .edcell.acc { background: var(--c); box-shadow: inset 0 0 0 2px #fff; }
+  .edcell.gh { background: var(--c); opacity: .45; }
+  .edhead .edcell { border: none; background: none; color: var(--muted); cursor: default; overflow: visible; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+
+<section id="home" class="screen menu">
+  <div class="top">
+    <h1>DRUM <span>HERO</span></h1>
+    <div class="right">
+      <span class="chip"><span class="dot" id="dot"></span><span id="kitName"></span></span>
+      <button id="connect">Connect kit</button>
+      <div class="f gear" id="tSettings" data-go="settings">Settings</div>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="f tile" id="tContinue" style="--c:var(--snare)"><b>Continue</b><i id="contSong"></i><i id="contPath"></i></div>
+    <div class="f tile" id="tLibrary" style="--c:var(--tom1)"><b>Library</b><i id="libCount"></i></div>
+    <div class="f tile" id="tSetlist" style="--c:var(--tom2)"><b>Setlist</b><i id="setCount"></i></div>
+    <div class="f tile" id="tWarm" style="--c:var(--tom3)"><b>Warm-up</b></div>
+  </div>
+  <div class="legend"></div>
+</section>
+
+<section id="library" class="screen menu" hidden>
+  <div class="top">
+    <h1>Library</h1>
+    <div class="right"><span id="libTotal"></span><button id="libSort"></button><button id="libFilter"></button></div>
+  </div>
+  <div class="cols" id="libCols"><div id="rail"></div><div id="rows"></div></div>
+  <div id="libInfoBox" hidden></div>
+  <div class="legend"></div>
+</section>
+
+<section id="ready" class="screen menu" hidden>
+  <div class="top"><h1>Ready</h1><div class="right"></div></div>
+  <div class="body">
+    <div><h2 id="rdTitle"></h2><div class="facts" id="rdFacts"></div></div>
+    <div class="opts" id="rdOpts"></div>
+  </div>
+  <div class="legend"></div>
+</section>
+
+<section id="play" class="screen" hidden>
+  <canvas id="highway"></canvas>
+  <div class="hud">
+    <div class="hl"><div class="big" id="score">0</div><div>Streak <span id="streak">0</span></div>
+      <div id="starMeter" role="meter" aria-label="Stars" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><u><i></i></u><u><i></i></u><u><i></i></u><u><i></i></u><u><i></i></u></div></div>
+    <div class="hr"><div class="mult" id="mult">x1</div>
+      <div id="multMeter" role="meter" aria-label="Streak to the next multiplier" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
+      <div id="passTag"></div><div id="passStars"></div></div>
+  </div>
+  <div id="sectionTag"></div>
+  <div id="laneNames" hidden></div>
+  <div id="countNum"></div>
+  <button id="quit" title="Pause (Esc or Space)" aria-label="Pause"><i></i><i></i></button>
+  <div id="pause" hidden>
+    <div id="pauseLine"></div>
+    <div class="acts" id="pauseActs"></div>
+  </div>
+  <div class="legend"></div>
+</section>
+
+<section id="results" class="screen menu" hidden>
+  <div class="body">
+    <h2 id="resTitle"></h2>
+    <div id="resBest" hidden>New best</div>
+    <div id="resStars" class="stars"></div>
+    <div id="resPasses"></div>
+    <div id="resScore"></div>
+    <div id="resLine"></div>
+    <div id="resHint" hidden></div>
+    <div class="tally" id="resTally"></div>
+    <div class="acts" id="resActs"></div>
+    <div id="resMore" hidden></div>
+  </div>
+  <div class="legend"></div>
+</section>
+
+<section id="settings" class="screen menu" hidden>
+  <div class="top"><h1>Settings</h1><div class="right"></div></div>
+  <div class="cols"><div id="setRail"></div><div id="setPane"></div></div>
+  <div class="legend"></div>
+</section>
+
+<!-- Parts of Settings that are built once and moved into the Settings pane when their section opens. -->
+<div id="parts" hidden>
+  <div id="kitPart">
+    <div class="kitgrid">
+      <div class="box">
+        <h3>Your kit</h3>
+        <svg id="kit" viewBox="0 0 800 520" aria-label="Drum kit"></svg>
+        <div class="meter"><div id="vel"></div></div>
+      </div>
+      <div class="box">
+        <h3>Pad mapping</h3>
+        <table id="map"></table>
+      </div>
+    </div>
+    <div class="box"><h3>MIDI monitor</h3><div id="log"></div></div>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+  <div id="songsPart">
+    <input type="file" id="midiFile" accept=".mid,.midi" hidden>
+    <input type="file" id="chartFile" accept=".json" hidden>
+    <input type="file" id="audioFile" accept="audio/*" hidden>
+    <input type="file" id="packDir" webkitdirectory multiple hidden>
+    <div class="box" id="editor" hidden>
+      <h3>Chart editor</h3>
+      <div class="btnrow">
+        <label>Title <input type="text" id="edTitle" size="24"></label>
+        <label>Tempo <input type="number" id="edBpm" min="30" max="260" style="width:6rem"></label>
+        <label>Grid <select id="edSub"><option value="4">16ths</option><option value="2">8ths</option><option value="3">8th triplets</option><option value="6">16th triplets</option></select></label>
+        <label>Audio offset (ms) <input type="number" id="edOff" step="5" style="width:6rem"></label>
+      </div>
+      <div class="btnrow" style="margin-top:.5rem"><label>Sections <input type="text" id="edSecs" size="50" placeholder="1:Intro, 5:Verse, 13:Chorus"></label></div>
+      <div class="btnrow" style="margin-top:.5rem">
+        <button id="edPrev">◀ Previous 4 bars</button><b id="edPos"></b><button id="edNext">Next 4 bars ▶</button>
+        <button id="edAdd">Add 4 bars</button><button id="edDel">Remove last bar</button>
+        <button id="edCopy">Copy these 4 bars to the next 4</button>
+        <button id="edPlay">Play this chart</button>
+      </div>
+      <div id="edGrid"></div>
+      <p class="note">Click a cell to cycle: normal, accent, ghost, empty. Sections are written as bar number, colon, name. Changes save as you go.</p>
+    </div>
+  </div>
+  <input type="file" id="restoreFile" accept=".json" hidden>
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+
+  /* ===================== The barn skin (M17: smooth, lit, console era) =====================
+     Type is Exo 2 (SIL Open Font Licence, tools/exo2-OFL.txt), kept inline: no outside file.
+     The barn, crowd and song art are drawn by 8-skin.js on the canvases #barn and #crowd behind the screens. */
+  @font-face { font-family: 'Exo 2'; font-weight: 600; font-style: normal; src: url(data:font/woff2;base64,__EXO600__) format('woff2'); font-display: block; }
+  @font-face { font-family: 'Exo 2'; font-weight: 800; font-style: normal; src: url(data:font/woff2;base64,__EXO800__) format('woff2'); font-display: block; }
+  @font-face { font-family: 'Exo 2'; font-weight: 800; font-style: italic; src: url(data:font/woff2;base64,__EXO800I__) format('woff2'); font-display: block; }
+  :root {
+    --wood: #6b4423; --wood2: #5a381c; --woodHi: #8d5a2f; --woodLo: #2e1b0d; --gold: #ffcf4a; --teal: #1f8a8f; --tealHi: #35b8ba;
+    --panel: #4a2e17; --panel2: #5c3a1d; --line: #2e1b0d; --muted: #e2c9a6; --text: #fff4e0; --bg: #140b06; --focus: #ffd447;
+    --px: max(2px, .14rem); --r: .55rem;
+    --sh: 0 .12rem .25rem rgba(0, 0, 0, .65), 0 0 .6rem rgba(0, 0, 0, .35);
+    --grain: repeating-linear-gradient(92deg, rgba(255, 230, 190, .035) 0 .18rem, rgba(0, 0, 0, .05) .18rem .5rem, rgba(255, 230, 190, .02) .5rem .9rem, rgba(0, 0, 0, .035) .9rem 1.3rem);
+  }
+  body { font-family: 'Exo 2', system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; background: #140b06; -webkit-font-smoothing: antialiased; }
+  #log, td.notes, #editor, #editor input, #editor select { font-family: 'Exo 2', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  /* Every piece of text carries a soft shadow (form controls too, which the browser would otherwise leave flat);
+     rules below that set their own shadow keep it. */
+  body { text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 6px rgba(0,0,0,.25); }
+  button, input, select, textarea, option { text-shadow: inherit; }
+  #barn, #crowd, #moodTint, #dim { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  #barn { z-index: 0; }
+  #crowd { z-index: 0; }
+  #moodTint { z-index: 0; background: transparent; transition: background-color .6s; }
+  body.mood-cheer #moodTint { background: rgba(255, 190, 80, .07); }
+  body.mood-boo #moodTint { background: rgba(30, 50, 140, .28); }
+  #dim { z-index: 0; background: radial-gradient(ellipse at 50% 45%, rgba(20, 10, 4, .38), rgba(10, 5, 2, .7)); }
+  /* The barn behind the menus is softly out of focus: a still blurred copy of the barn (#barnBlur, made once), not a backdrop blur
+     over everything (which redoes the blur each time the crowd moves). */
+  #barnBlur { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+  body.on-play #barnBlur { display: none; }
+  body.on-play #dim { display: none; }
+  .screen { z-index: 1; background: transparent; }
+  #play { background: transparent; }
+  .banner { z-index: 9; background: linear-gradient(180deg, #7a2a1c, #4a160e); border-bottom: 2px solid #ff6a4a; font-size: 1.1rem; box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5); }
+
+  /* Wooden panels: lit, bevelled boards with soft grain, rounded edges and a soft drop shadow. */
+  .tile, .head, .cat, .song, .opt, .row, .sec, .line, .act, .box, .tally div, .chip, .gear, .kpis div, #resMore, button, .btnrow .f, td .f, select, input[type=text], input[type=number] {
+    background-color: var(--wood);
+    background-image: linear-gradient(180deg, rgba(255, 225, 170, .22) 0%, rgba(255, 225, 170, .06) 14%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .22) 100%), var(--grain);
+    border: 1px solid #24140a !important; border-radius: var(--r) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 214, 160, .45), inset 0 -.18rem .25rem rgba(0, 0, 0, .3), 0 .25rem .7rem rgba(0, 0, 0, .55), 0 .05rem 0 rgba(0, 0, 0, .6);
+    color: var(--text); transition: box-shadow .15s, background-color .15s, transform .15s;
+  }
+  .cat, .sec { background-color: var(--wood2); }
+  .tile { border-left: .7rem solid var(--c, var(--woodLo)) !important; }
+  .f.focus, button:focus-visible { border-color: #ffd86a !important; background-color: #85532a;
+    background-image: linear-gradient(180deg, rgba(255, 235, 190, .32) 0%, rgba(255, 225, 170, .1) 16%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, .18) 100%), var(--grain);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 190, .7), inset 0 -.18rem .25rem rgba(0, 0, 0, .25), 0 0 0 2px rgba(255, 207, 74, .85), 0 0 1.2rem .15rem rgba(255, 196, 60, .55), 0 .35rem .9rem rgba(0, 0, 0, .6) !important; }
+  .tile.focus { border-left-color: var(--c, var(--gold)) !important; }
+  .head.open, .sec.open, .cat.open { color: var(--gold); }
+  .head, .tile b, .act, .opt.go, #ready h2, #results h2, #resScore, .top h1, .gear, .hud, #countNum, #sectionTag, #pauseLine { text-shadow: var(--sh); }
+  .head, .tile b, .act, .opt.go, #ready h2, #results h2, .top h1, .hud .mult, .scorebox .big, #countNum { font-weight: 800; }
+
+  /* Signs: the screen title is a teal cloth plaque with a gold edge; the logo is a wood sign with the drum emblem. */
+  .top h1 { background: linear-gradient(180deg, #5fd6d4 0%, #2aa3a6 22%, #1a7c80 60%, #0f5558 100%); border: 1px solid #0a3436; border-radius: .6rem;
+    box-shadow: inset 0 1px 0 rgba(220, 255, 250, .8), inset 0 -.2rem .3rem rgba(0, 0, 0, .3), 0 0 0 2px #e8b93a, 0 0 0 3px #6b4b0e, 0 .4rem 1rem rgba(0, 0, 0, .6);
+    padding: .25rem 1.2rem; letter-spacing: .04em; font-style: italic; text-transform: uppercase; }
+  .top h1.logo { background: none; border: 0; box-shadow: none; padding: 0; font-size: 2rem; display: flex; align-items: center; gap: .6rem; color: #ffe9c4; font-style: normal; text-transform: none; }
+  .top h1.logo span { color: var(--tealHi); }
+  .emblem { width: 2.4rem; height: 2.4rem; display: inline-block; }
+  .chip { color: var(--muted); }
+  .dot { border-radius: 50%; }
+  .legend { color: var(--muted); }
+  .legend b { color: var(--text); }
+  .sw { border-radius: .2rem; }
+  .pips u { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a3a1d, #1a0d05); box-shadow: inset 0 0 0 1px #000; }
+  .pips u.on { background: radial-gradient(circle at 35% 30%, #fff6c8, #ffcf4a 45%, #a8720c); box-shadow: 0 0 .4rem rgba(255, 207, 74, .7); }
+  .thumb { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffcf4a 45%, #a8720c); }
+
+  /* Library: the song rows are signs, and the song in focus shows its art on the right. */
+  #library .cols { grid-template-columns: max(15%, 11.5rem) minmax(0, 1fr) max(15.5%, 10rem); gap: .8rem; padding-left: 1.2rem; padding-right: 1.2rem; }
+  /* Titles are the lighter weight so a 28 character title fits its row on one line, focused too. */
+  .song { grid-template-columns: minmax(0, 1fr) 4.6rem 7.6rem 7.4rem; gap: .4rem; padding: 0 .8rem; }
+  .song .ti, .cat { font-weight: 600; }
+  .head { font-size: 1.45rem; letter-spacing: .01em; padding-left: .6rem; padding-right: .6rem; overflow-wrap: normal; word-break: keep-all; }
+  /* The focused heading is larger: a long single word (RUDIMENTS) must still sit on one line, never break mid-word. */
+  .head.focus, .head.f { font-size: 1.75rem; letter-spacing: -.01em; padding-left: .35rem; padding-right: .35rem; overflow-wrap: normal; word-break: keep-all; }
+  #rows { gap: .25rem; }
+  #libArt { display: flex; flex-direction: column; gap: .5rem; min-height: 0; align-self: start; }
+  canvas.art { display: block; width: 100%; aspect-ratio: 1; border: .35rem solid #4a2e17; border-radius: .5rem; background: #1a0f08;
+    box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #e8b93a, 0 .5rem 1.2rem rgba(0, 0, 0, .65); }
+  .artBpm { margin-top: .9rem; text-align: center; font-size: 1.4rem; padding: .3rem; border-radius: var(--r); color: var(--text);
+    background: linear-gradient(180deg, #8a5a30, #4a2e17); border: 1px solid #24140a; box-shadow: inset 0 1px 0 rgba(255, 214, 160, .45), 0 .25rem .7rem rgba(0, 0, 0, .55); }
+  .artBpm:empty { display: none; }
+
+  /* Ready: the song's art above its title. */
+  .rdLeft { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+  #rdArt { width: min(15rem, 30vh); margin: 0 0 1.2rem .4rem; }
+  .opt.go { background-color: #2f8a3a; color: #fff; background-image: linear-gradient(180deg, rgba(220, 255, 200, .4) 0%, rgba(255, 255, 255, .08) 18%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .25) 100%); }
+  .opt.go.focus { background-color: #3bb04a; background-image: linear-gradient(180deg, rgba(230, 255, 210, .5) 0%, rgba(255, 255, 255, .12) 18%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .2) 100%); }
+
+  /* Play: score box, streak banner, judgement word, lane plaques. */
+  .hud { font-weight: 800; align-items: flex-start; }
+  .hud .hl, .hud .hr { min-width: 14rem; }
+  .hud .hl { padding-top: calc(13vh + .6rem); }
+  .hud .hr .mrow { display: flex; align-items: center; gap: .8rem; }
+  .scorebox { background: linear-gradient(180deg, rgba(40, 26, 14, .92), rgba(14, 8, 4, .92)); border: 1px solid #000; border-radius: .6rem; padding: .25rem .9rem .35rem; text-align: right;
+    box-shadow: inset 0 1px 0 rgba(255, 214, 160, .3), 0 0 0 2px #7a5420, 0 .35rem 1rem rgba(0, 0, 0, .6); }
+  .scorebox small { display: block; font-size: 1rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .scorebox .big { color: #ffd85a; font-size: 2.4rem; letter-spacing: .02em; font-style: italic; background: linear-gradient(180deg, #fff6c8 10%, #ffcf4a 50%, #c88a14 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .12rem .15rem rgba(0, 0, 0, .8)); text-shadow: none; font-variant-numeric: tabular-nums; }
+  .hud .hc { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+  .streakban { font-size: 1.5rem; text-transform: uppercase; letter-spacing: .06em; font-style: italic; color: #7ff3ff; padding: .1rem 1.4rem; white-space: nowrap; border-radius: 2rem;
+    background: radial-gradient(ellipse at 50% 50%, rgba(20, 40, 70, .75), rgba(10, 8, 20, .0) 75%); text-shadow: 0 0 .6rem rgba(80, 220, 255, .7), var(--sh); }
+  .streakban b { font-weight: 800; font-size: 2.3rem; color: #fff; }
+  body.mood-cheer .streakban { color: var(--gold); text-shadow: 0 0 .7rem rgba(255, 190, 60, .8), var(--sh); }
+  #judge { font-size: 2.6rem; line-height: 1; min-height: 2.8rem; padding: .15rem 1.2rem; white-space: nowrap; font-weight: 800; font-style: italic; text-transform: uppercase; border-radius: .6rem; }
+  #judge:empty { visibility: hidden; }
+  #judge.perfect { color: #d8ffa8; background: radial-gradient(ellipse, rgba(40, 110, 20, .75), rgba(20, 60, 10, 0) 72%); text-shadow: 0 0 .8rem rgba(140, 255, 74, .9), var(--sh); }
+  #judge.good { color: #b8ffe6; background: radial-gradient(ellipse, rgba(20, 90, 70, .75), rgba(10, 50, 40, 0) 72%); text-shadow: 0 0 .8rem rgba(74, 224, 176, .9), var(--sh); }
+  #judge.early, #judge.late { color: #ffe0b8; background: radial-gradient(ellipse, rgba(120, 60, 10, .75), rgba(80, 40, 6, 0) 72%); text-shadow: 0 0 .8rem rgba(255, 165, 58, .9), var(--sh); }
+  #judge.miss { color: #ff7a6a; background: radial-gradient(ellipse, rgba(70, 0, 0, .75), rgba(40, 0, 0, 0) 72%); text-shadow: 0 0 .8rem rgba(255, 59, 59, .9), var(--sh); }
+  #judge.pop { animation: judgePop .22s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes judgePop { from { transform: scale(1.35); } to { transform: scale(1); } }
+  .hud .mult { color: var(--gold); font-size: 2.4rem; font-style: italic; text-shadow: 0 0 .6rem rgba(255, 190, 60, .6), var(--sh); }
+  #multMeter { border-radius: 1rem; background: linear-gradient(180deg, #0c0603, #2a180c); border: 1px solid #000; box-shadow: 0 0 0 2px #7a5420, inset 0 .15rem .3rem rgba(0, 0, 0, .8); overflow: hidden; }
+  #multMeter i { background: linear-gradient(180deg, #fff3b8, #ffcf4a 45%, #c27f0e); border-radius: 1rem; box-shadow: 0 0 .5rem rgba(255, 200, 60, .8); }
+  #starMeter u { background: #2a180c; border-radius: .3rem; }
+  #starMeter u i, .ps u.on { background: linear-gradient(180deg, #fff3b8, #ffcf4a 45%, #c27f0e); }
+  .ps u { background: #3d2412; border-radius: .2rem; }
+  #sectionTag { top: calc(9.6rem + var(--bn, 0px)); font-size: 1.2rem; color: var(--muted); }
+  /* Lane name plates: bevelled enamel plates in the lane's colour, laid back on the floor in perspective, in a smooth heavy type. */
+  #laneNames span, #kickTag { font-family: 'Exo 2', system-ui, sans-serif; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff;
+    font-size: clamp(.7rem, .95vw, 1.3rem); padding: .28rem .7rem .22rem; border-radius: .35rem;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--kick)) 55%, white) 0%, var(--c, var(--kick)) 38%, color-mix(in srgb, var(--c, var(--kick)) 62%, black) 100%);
+    border: 1px solid color-mix(in srgb, var(--c, var(--kick)) 40%, black);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 3px 0 color-mix(in srgb, var(--c, var(--kick)) 45%, black), 0 6px 10px rgba(0, 0, 0, .55);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 6px rgba(0, 0, 0, .25); }
+  #laneNames span { transform: translateX(-50%) perspective(30rem) rotateX(28deg); transform-origin: 50% 0; }
+  #kickTag { transform: translate(-50%, -50%) perspective(30rem) rotateX(28deg); font-size: clamp(.6rem, .85vw, 1.1rem); padding: .12rem .6rem .1rem; }
+  #countNum { color: #fff; }
+  #quit i { border-radius: 1rem; }
+  #pause { background: radial-gradient(ellipse at 50% 45%, rgba(20, 10, 4, .55), rgba(10, 5, 2, .85)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+  /* Results */
+  #resBest { border-radius: .4rem; color: #1a0d05; background: linear-gradient(180deg, #fff3b8, #ffcf4a 45%, #c27f0e); box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .5); }
+  #resScore { color: var(--gold); font-weight: 800; font-style: italic; }
+  #kickTag { position: absolute; left: 50%; pointer-events: none; --c: var(--kick); }
+  #tContinue { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto 1fr; column-gap: 1.4rem; align-content: center; }
+  #tContinue > b { grid-row: 2; grid-column: 1; align-self: end; }
+  #tContinue > i { grid-column: 1; }
+  #contSong { grid-row: 3; }
+  #contPath { grid-row: 4; align-self: start; }
+  #contArt { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: min(14rem, 24vh); }
+  /* A narrow window keeps the titles roomy: the song art steps aside (its tempo is on each row anyway). */
+  @media (max-width: 1150px) { #library .cols { grid-template-columns: max(15%, 11.5rem) minmax(0, 1fr); } #libArt { display: none; } }
+  /* Settings rail: the lighter weight so every sign stays on one line and the rail fits at 800 px high. */
+  .sec { font-weight: 600; min-height: 2.55rem; padding-top: .1rem; padding-bottom: .1rem; }
+  /* The star meter sits on a dark board so the balcony crowd behind it does not muddle it. */
+  #starMeter { background: linear-gradient(180deg, rgba(40, 26, 14, .9), rgba(14, 8, 4, .9)); padding: .3rem .45rem; border: 1px solid #000; border-radius: .5rem; box-shadow: 0 0 0 2px #7a5420, 0 .3rem .8rem rgba(0, 0, 0, .55); width: max-content; }
+  #setPane { gap: .25rem; }
+  /* Results stars: the 3D stars are drawn on a canvas over this line; the ★ text stays for screen readers. */
+  #resStars { color: transparent; text-shadow: none; }
+
+  /* ---- Polish (25 November): arcade HUD panels in dark teal with gold rims, as in Michael's picture ---- */
+  .scorebox { background: linear-gradient(180deg, #17595c 0%, #0c3d42 45%, #06262b 100%); border: 0; border-radius: .9rem; padding: .3rem 1.1rem .4rem;
+    box-shadow: inset 0 2px 0 rgba(160, 255, 240, .28), inset 0 -.4rem .8rem rgba(0, 0, 0, .45), 0 0 0 2px #0a1c1e, 0 0 0 4px #d7a93a, 0 0 0 5px #5c400c, 0 .4rem 1rem rgba(0, 0, 0, .55); }
+  .scorebox small { color: #fff3cf; font-weight: 800; letter-spacing: .12em; }
+  #starMeter { background: linear-gradient(180deg, #2c1b0e, #120904); border: 0; border-radius: 2rem; padding: .3rem .8rem;
+    box-shadow: inset 0 2px 0 rgba(255, 220, 160, .22), 0 0 0 2px #0a0502, 0 0 0 4px #d7a93a, 0 0 0 5px #5c400c, 0 .3rem .8rem rgba(0, 0, 0, .55); }
+  #multMeter { box-shadow: 0 0 0 2px #0a1c1e, 0 0 0 4px #d7a93a, inset 0 .15rem .3rem rgba(0, 0, 0, .8); background: linear-gradient(180deg, #06262b, #0c3d42); }
+  #multMeter i { background: linear-gradient(180deg, #ffe08a, #ff9a1e 50%, #d4610a); box-shadow: 0 0 .6rem rgba(255, 150, 40, .9); }
+  .hud .mult { color: #ffc531; -webkit-text-stroke: .06em #5a3200; paint-order: stroke fill; }
+  #sectionTag { color: #fff3cf; font-size: 1.15rem; padding: .15rem 1.3rem .2rem; border-radius: .6rem; background: linear-gradient(180deg, #17595c, #06262b);
+    box-shadow: inset 0 1px 0 rgba(160, 255, 240, .3), 0 0 0 2px #0a1c1e, 0 0 0 3.5px #d7a93a, 0 .3rem .7rem rgba(0, 0, 0, .5); white-space: nowrap; }
+  #sectionTag:empty { display: none; }
+  .streakban { background: none; font-size: 1.7rem; color: #38e1ff; -webkit-text-stroke: .05em #062a44; paint-order: stroke fill; }
+  .streakban b { font-size: 2.7rem; -webkit-text-stroke: .05em #1b1b2a; }
+  #judge { border-radius: .7rem; padding: .2rem 1.4rem; -webkit-text-stroke: .04em rgba(0, 0, 0, .55); paint-order: stroke fill; }
+  #judge.perfect { background: linear-gradient(180deg, rgba(12, 60, 30, .88), rgba(4, 30, 14, .88)); box-shadow: 0 0 0 2px #46e06a, 0 0 1rem rgba(70, 230, 110, .55); color: #7dff8a; }
+  #judge.good { background: linear-gradient(180deg, rgba(8, 56, 60, .88), rgba(4, 28, 32, .88)); box-shadow: 0 0 0 2px #4ae0c8, 0 0 1rem rgba(74, 224, 200, .5); }
+  #judge.early, #judge.late { background: linear-gradient(180deg, rgba(80, 40, 6, .88), rgba(40, 18, 2, .88)); box-shadow: 0 0 0 2px #ffa53a, 0 0 1rem rgba(255, 165, 58, .5); }
+  #judge.miss { background: linear-gradient(180deg, rgba(80, 8, 8, .88), rgba(36, 2, 2, .88)); box-shadow: 0 0 0 2px #ff4a3b, 0 0 1rem rgba(255, 59, 59, .5); }

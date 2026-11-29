@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Hero</title>
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #171a22; --line: #2a2f3b; --text: #e8eaf0; --muted: #8a91a3;
+    --kick: #ff8a1f; --snare: #e8333b; --tom1: #f5d020; --tom2: #2f7bff; --tom3: #22c55e;
+    --hihat: #f5d020; --ride: #2f7bff; --crash1: #22c55e; --crash2: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  h1 span { color: var(--snare); }
+  .status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; display: inline-block; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  select, button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--snare); border-color: var(--snare); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  svg { width: 100%; height: auto; display: block; }
+  .pad { transition: filter .08s; }
+  .pad .face { fill-opacity: .22; stroke-width: 4; }
+  .pad.hit .face { fill-opacity: .95; }
+  .pad.hit { filter: drop-shadow(0 0 14px currentColor); }
+  .pad.learning .face { stroke-dasharray: 8 6; animation: spin 1s linear infinite; }
+  @keyframes spin { to { stroke-dashoffset: -28; } }
+  .pad text { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.notes { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .swatch { width: 14px; height: 14px; display: inline-block; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+  .swatch.cym { border-radius: 2px; transform: rotate(45deg); }
+  .learnbtn { padding: 3px 8px; font-size: 12px; }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); height: 160px; overflow-y: auto; white-space: pre; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .banner { margin: 16px 20px 0; padding: 10px 14px; border-radius: 10px; background: #3a1d1f; border: 1px solid var(--snare); display: none; }
+  .meter { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .meter div { height: 100%; width: 0; background: var(--text); transition: width .1s; }
+  nav { display: flex; gap: 6px; }
+  nav button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .view[hidden] { display: none; }
+  #playView { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { #playView { grid-template-columns: 1fr; } }
+  label.field { display: block; margin: 10px 0; color: var(--muted); font-size: 13px; }
+  label.field[hidden] { display: none; }
+  label.field select, label.field input[type=range] { width: 100%; margin-top: 4px; }
+  label.field b { color: var(--text); font-weight: 600; }
+  .stage { position: relative; background: #07080b; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #highway { display: block; width: 100%; height: min(72vh, 680px); }
+  .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; font-weight: 700; }
+  .hud .big { font-size: 28px; }
+  .hud .mult { font-size: 22px; color: var(--hihat); }
+  .overlay { position: absolute; inset: 0; background: rgba(7,8,11,.9); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .overlay[hidden] { display: none; }
+  .results { max-width: 520px; width: 100%; }
+  .results h3 { margin: 0 0 4px; font-size: 26px; }
+  .results .grade { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .results .tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+  .results .tally div { background: var(--panel); border-radius: 8px; padding: 8px; }
+  .results .tally b { display: block; font-size: 22px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); }
+  .tag.rush { background: #4a2a10; color: #ffb36b; }
+  .tag.drag { background: #102a4a; color: #8ab8ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DRUM <span>HERO</span></h1>
+  <nav>
+    <button data-view="setupView" class="active">Kit setup</button>
+    <button data-view="playView">Play</button>
+  </nav>
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <select id="device"><option value="">No MIDI device</option></select>
+    <button id="connect" class="primary">Connect kit</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+<main id="setupView" class="view">
+  <section class="panel">
+    <h2>Your kit</h2>
+    <svg id="kit" viewBox="0 0 800 520" aria-label="Drum kit"></svg>
+    <div class="meter"><div id="vel"></div></div>
+    <p class="hint">Hit any pad to see it light up. Click a pad, or a Learn button, then strike that pad on your kit to teach it. No kit plugged in? Use the keyboard: Space kick, F snare, J hi-hat, H hi-hat pedal, G tom 1, K tom 2, L tom 3, R crash 1, U crash 2, O ride.</p>
+  </section>
+  <aside>
+    <section class="panel">
+      <h2>Pad mapping</h2>
+      <table id="map"></table>
+      <div class="row">
+        <button id="learnAll">Learn all pads</button>
+        <button id="reset">Reset to TD-17/TD-25 defaults</button>
+      </div>
+      <div class="row">
+        <button id="export">Export mapping</button>
+        <button id="import">Import mapping</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>MIDI monitor</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+<main id="playView" class="view" hidden>
+  <aside class="panel">
+    <h2>Practice beat</h2>
+    <label class="field">Beat<select id="beat"></select></label>
+    <label class="field">Tempo: <b id="bpmLabel"></b> BPM<input type="range" id="bpm" min="40" max="200" step="1"></label>
+    <label class="field">Length<select id="bars">
+      <option value="4">4 bars</option><option value="8" selected>8 bars</option>
+      <option value="16">16 bars</option><option value="32">32 bars</option></select></label>
+    <label class="field">Note speed: <b id="speedLabel"></b><input type="range" id="speed" min="0.5" max="2" step="0.1"></label>
+    <label class="field">Latency offset: <b id="latLabel"></b> ms<input type="range" id="latency" min="-80" max="80" step="1"></label>
+    <label class="field"><input type="checkbox" id="click" checked> Metronome click</label>
+    <label class="field">Backing drums<select id="backing">
+      <option value="off">Off</option>
+      <option value="synth">Built-in sounds</option>
+      <option value="midi">EZdrummer (MIDI out)</option></select></label>
+    <label class="field" id="midiOutField" hidden>Send backing to<select id="midiOut"><option value="">No MIDI output found</option></select></label>
+    <label class="field">Backing volume: <b id="backVolLabel"></b>%<input type="range" id="backVol" min="0" max="100" step="5"></label>
+    <label class="field"><input type="checkbox" id="padSounds"> Built-in sounds when I hit pads</label>
+    <label class="field"><input type="checkbox" id="padForward"> Also send my pad hits to the MIDI output (only if EZdrummer isn't listening to the kit directly)</label>
+    <div class="row">
+      <button id="start" class="primary">Start</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p class="hint">You get one bar of count-in. Every 4th bar is a fill, then a crash on beat 1. If every hit reads "late" even when it feels right, nudge the latency offset up. Backing drums play the whole beat along with you; for EZdrummer, turn on the Mac's IAC Driver and pick it above.</p>
+  </aside>
+  <section class="stage">
+    <canvas id="highway"></canvas>
+    <div class="hud">
+      <div><div class="big" id="score">0</div><div id="combo">Streak 0</div></div>
+      <div style="text-align:right"><div class="mult" id="mult">x1</div><div id="judge">&nbsp;</div></div>
+    </div>
+    <div class="overlay" id="results" hidden><div class="results" id="resultsBody"></div></div>
+  </section>
+</main>
+<script>
+// Pad definitions. "cym" pads are drawn as cymbals, the rest as drum heads.
+const PADS = [
+  { id: 'crash1', name: 'Crash 1', color: 'var(--crash1)', cym: true,  x: 150, y: 90,  r: 72, key: 'r' },
+  { id: 'crash2', name: 'Crash 2', color: 'var(--crash2)', cym: true,  x: 560, y: 80,  r: 72, key: 'u' },
+  { id: 'ride',   name: 'Ride',    color: 'var(--ride)',   cym: true,  x: 690, y: 210, r: 82, key: 'o' },
+  { id: 'hihat',  name: 'Hi-hat',  color: 'var(--hihat)',  cym: true,  x: 90,  y: 250, r: 62, key: 'j' },
+  { id: 'tom1',   name: 'Tom 1',   color: 'var(--tom1)',   cym: false, x: 300, y: 170, r: 52, key: 'g' },
+  { id: 'tom2',   name: 'Tom 2',   color: 'var(--tom2)',   cym: false, x: 440, y: 170, r: 56, key: 'k' },
+  { id: 'snare',  name: 'Snare',   color: 'var(--snare)',  cym: false, x: 230, y: 320, r: 60, key: 'f' },
+  { id: 'tom3',   name: 'Tom 3',   color: 'var(--tom3)',   cym: false, x: 560, y: 340, r: 70, key: 'l' },
+  { id: 'kick',   name: 'Kick',    color: 'var(--kick)',   cym: false, x: 390, y: 400, r: 90, key: ' ' },
+];
+// Hi-hat foot pedal (chick) is tracked separately so it can be its own note later.
+const PEDAL = { id: 'hhpedal', name: 'Hi-hat pedal', key: 'h' };
+
+// Roland TD-17 and TD-25 factory note numbers (head, rim/edge/bell, open/closed variants).
+// The Learn button overrides these if a module has been customised.
+const DEFAULT_MAP = {
+  kick: [36], snare: [38, 40, 37], tom1: [48, 50], tom2: [45, 47], tom3: [43, 58],
+  hihat: [46, 26, 42, 22], hhpedal: [44], crash1: [49, 55], crash2: [57, 52], ride: [51, 59, 53],
+};
+const STORE_KEY = 'drumhero.mapping.v1';
+
+let mapping = loadMapping();
+let learning = [];          // queue of pad ids waiting to be learned
+let midiAccess = null, input = null;
+let hihatOpen = 127;        // CC4 value 0 (open) to 127 (closed); closed until the pedal reports
+
+function loadMapping() {
+  try { const m = JSON.parse(localStorage.getItem(STORE_KEY)); if (m && m.kick) return m; } catch (e) {}
+  return structuredClone(DEFAULT_MAP);
+}
+function saveMapping() { try { localStorage.setItem(STORE_KEY, JSON.stringify(mapping)); } catch (e) {} }
+
+function padForNote(note) {
+  for (const id in mapping) if (mapping[id].includes(note)) return id;
+  return null;
+}
+
+// ---------- Drawing ----------
+const svgNS = 'http://www.w3.org/2000/svg';
+const kit = document.getElementById('kit');
+const padEls = {};
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+for (const p of PADS) {
+  const g = el('g', { class: 'pad', style: `color:${p.color};cursor:pointer` }, kit);
+  if (p.cym) {
+    el('ellipse', { class: 'face', cx: p.x, cy: p.y, rx: p.r, ry: p.r * 0.62, fill: 'currentColor', stroke: 'currentColor' }, g);
+    el('ellipse', { cx: p.x, cy: p.y, rx: p.r * 0.18, ry: p.r * 0.11, fill: 'currentColor' }, g);
+  } else {
+    el('circle', { class: 'face', cx: p.x, cy: p.y, r: p.r, fill: 'currentColor', stroke: 'currentColor' }, g);
+    el('circle', { cx: p.x, cy: p.y, r: p.r - 9, fill: 'none', stroke: 'currentColor', 'stroke-opacity': .5, 'stroke-width': 2 }, g);
+  }
+  const t = el('text', { x: p.x, y: p.cym ? p.y + p.r * 0.36 : p.y + 5 }, g);
+  t.textContent = p.name;
+  g.addEventListener('click', () => startLearn([p.id]));
+  padEls[p.id] = g;
+}
+
+// ---------- Mapping table ----------
+const mapTable = document.getElementById('map');
+function renderMap() {
+  mapTable.innerHTML = '';
+  for (const p of [...PADS, PEDAL]) {
+    const tr = document.createElement('tr');
+    const sw = p.color ? `<span class="swatch${p.cym ? ' cym' : ''}" style="background:${p.color}"></span>` : '<span class="swatch" style="background:#555"></span>';
+    const isLearning = learning[0] === p.id;
+    tr.innerHTML = `<td>${sw}${p.name}</td><td class="notes">${(mapping[p.id] || []).join(', ') || '-'}</td>
+      <td style="text-align:right"><button class="learnbtn">${isLearning ? 'Hit it now…' : 'Learn'}</button></td>`;
+    tr.querySelector('button').onclick = () => startLearn([p.id]);
+    mapTable.appendChild(tr);
+  }
+  for (const id in padEls) padEls[id].classList.toggle('learning', learning[0] === id);
+}
+
+// Learning: the first hit replaces the pad's notes; further hits within 3s add
+// rim/edge/bell zones, so you can tap head then rim then edge in one go.
+let learnTimer = null, learnFresh = true;
+function startLearn(ids) { learning = ids.slice(); learnFresh = true; renderMap(); log(`Learning ${nameOf(learning[0])}: strike it (head, then rim/edge/bell if it has one)`); }
+function learnHit(note) {
+  const id = learning[0];
+  // Remove this note from any other pad so one note never triggers two pads.
+  for (const k in mapping) if (k !== id) mapping[k] = mapping[k].filter(n => n !== note);
+  if (learnFresh) { mapping[id] = []; learnFresh = false; }
+  if (!mapping[id].includes(note)) mapping[id].push(note);
+  saveMapping();
+  clearTimeout(learnTimer);
+  learnTimer = setTimeout(() => {
+    learning.shift(); learnFresh = true; renderMap();
+    if (learning.length) log(`Learning ${nameOf(learning[0])}: strike it`); else log('Mapping saved.');
+  }, 3000);
+  renderMap();
+}
+function nameOf(id) { return ([...PADS, PEDAL].find(p => p.id === id) || {}).name || id; }
+
+// ---------- Hits ----------
+const velBar = document.getElementById('vel');
+function onHit(note, velocity, source, time = performance.now()) {
+  if (learning.length && source === 'midi') { learnHit(note); }
+  const id = padForNote(note);
+  const label = id ? nameOf(id) : 'unmapped';
+  let extra = '';
+  if (id === 'hihat') extra = hihatOpen < 64 ? ' (open)' : ' (closed)';
+  log(`note ${String(note).padStart(3)}  vel ${String(velocity).padStart(3)}  ${label}${extra}`);
+  velBar.style.width = (velocity / 127 * 100) + '%';
+  if (id && actx && $('padSounds').checked) drumSound(id, velocity, actx.currentTime, hihatOpen < 64);
+  if (id && midiOut && $('padForward').checked) {
+    const out = id === 'hihat' && hihatOpen < 64 ? 46 : GM_NOTE[id];
+    midiOut.send([0x90 | MIDI_CH, out, velocity]);
+    midiOut.send([0x80 | MIDI_CH, out, 0], performance.now() + 80);
+  }
+  const g = padEls[id];
+  if (g) {
+    g.classList.add('hit');
+    clearTimeout(g._t);
+    g._t = setTimeout(() => g.classList.remove('hit'), 90 + velocity);
+  }
+  window.dispatchEvent(new CustomEvent('drumhit', { detail: { pad: id, note, velocity, time } }));
+}
+
+const logEl = document.getElementById('log');
+function log(msg) {
+  logEl.textContent += msg + '\n';
+  const lines = logEl.textContent.split('\n');
+  if (lines.length > 200) logEl.textContent = lines.slice(-200).join('\n');
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---------- MIDI ----------
+const deviceSel = document.getElementById('device');
+const dot = document.getElementById('dot');
+const banner = document.getElementById('banner');
+function showBanner(msg) { banner.textContent = msg; banner.style.display = 'block'; }
+
+async function connect() {
+  if (!navigator.requestMIDIAccess) {
+    showBanner('This browser has no Web MIDI support. Open this page in Chrome or Edge. You can still use the keyboard to try it out.');
+    return;
+  }
+  try {
+    midiAccess = await navigator.requestMIDIAccess();
+  } catch (e) {
+    showBanner('MIDI access was blocked. Allow MIDI for this page in the browser’s site settings, then try again.');
+    return;
+  }
+  banner.style.display = 'none';
+  midiAccess.onstatechange = refreshDevices;
+  refreshDevices();
+}
+function refreshDevices() {
+  const inputs = [...midiAccess.inputs.values()];
+  const prev = deviceSel.value;
+  deviceSel.innerHTML = inputs.length ? '' : '<option value="">No MIDI device found</option>';
+  for (const i of inputs) {
+    const o = document.createElement('option');
+    o.value = i.id; o.textContent = i.name;
+    deviceSel.appendChild(o);
+  }
+  // Prefer a Roland TD module if one is present.
+  const roland = inputs.find(i => /td-?\d|roland/i.test(i.name));
+  deviceSel.value = inputs.some(i => i.id === prev) ? prev : (roland || inputs[0] || {}).id || '';
+  selectInput();
+  refreshOutputs();
+}
+function selectInput() {
+  if (input) input.onmidimessage = null;
+  input = midiAccess && midiAccess.inputs.get(deviceSel.value);
+  dot.classList.toggle('on', !!input);
+  if (input) { input.onmidimessage = onMidi; log(`Connected: ${input.name}`); }
+}
+function onMidi(e) {
+  const [status, d1, d2] = e.data;
+  const type = status & 0xf0;
+  if (type === 0x90 && d2 > 0) onHit(d1, d2, 'midi', e.timeStamp || performance.now());
+  else if (type === 0xb0 && d1 === 4) hihatOpen = d2;   // hi-hat pedal position
+  else if (type === 0xa0) {/* aftertouch = cymbal choke, ignored for now */}
+}
+deviceSel.onchange = selectInput;
+document.getElementById('connect').onclick = connect;
+
+// ---------- Keyboard fallback ----------
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  const p = [...PADS, PEDAL].find(p => p.key === k);
+  if (!p) return;
+  e.preventDefault();
+  onHit(mapping[p.id][0], 100, 'key', e.timeStamp);
+});
+
+// ---------- Buttons ----------
+document.getElementById('learnAll').onclick = () => startLearn([...PADS.map(p => p.id), PEDAL.id]);
+document.getElementById('reset').onclick = () => { mapping = structuredClone(DEFAULT_MAP); learning = []; saveMapping(); renderMap(); log('Reset to Roland defaults.'); };
+document.getElementById('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(mapping, null, 2)], { type: 'application/json' }));
+  a.download = 'drumhero-mapping.json'; a.click();
+};
+const importFile = document.getElementById('importFile');
+document.getElementById('import').onclick = () => importFile.click();
+importFile.onchange = async () => {
+  try {
+    const m = JSON.parse(await importFile.files[0].text());
+    if (!m.kick) throw 0;
+    mapping = m; saveMapping(); renderMap(); log('Mapping imported.');
+  } catch (e) { log('That file is not a Drum Hero mapping.'); }
+};
+
+renderMap();
+log('Press "Connect kit" with your TD-17 or TD-25 plugged in by USB.');
+// Connect automatically if MIDI permission was already granted earlier.
+if (navigator.permissions) navigator.permissions.query({ name: 'midi' }).then(s => { if (s.state === 'granted') connect(); }).catch(() => {});
+
+// ---------- Views ----------
+const navBtns = document.querySelectorAll('nav button');
+for (const b of navBtns) b.onclick = () => {
+  for (const x of navBtns) x.classList.toggle('active', x === b);
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== b.dataset.view;
+  if (b.dataset.view === 'playView') { sizeCanvas(); drawIdle(); }
+  else stopGame(false);
+};
+
+// ---------- Practice beats ----------
+// Each lane string is one bar of 16th notes: "x" is a hit, "." is a rest.
+// Every 4th bar uses the fill, and the bar after a fill starts with a crash.
+const FILL = {
+  hihat: 'x.x.x.x.........', snare: '....x...xxxx....', tom1: '..........x.....',
+  tom2: '............xx..', tom3: '..............xx', kick: 'x.......x.......',
+};
+const BEATS = [
+  { name: 'Basic rock (8th-note hi-hat)', bpm: 90,
+    lanes: { hihat: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', kick: 'x.......x.......' } },
+  { name: 'Rock with kick on the "and" of 3', bpm: 95,
+    lanes: { hihat: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', kick: 'x.......x.x.....' } },
+  { name: '16th-note hi-hat groove', bpm: 80,
+    lanes: { hihat: 'xxxxxxxxxxxxxxxx', snare: '....x.......x...', kick: 'x.....x.x.......' } },
+  { name: 'Ride groove', bpm: 100,
+    lanes: { ride: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', kick: 'x..x....x.x.....' } },
+  { name: 'Four on the floor (dance)', bpm: 110,
+    lanes: { hihat: '..x...x...x...x.', snare: '....x.......x...', kick: 'x...x...x...x...' } },
+  { name: 'Half-time shuffle feel', bpm: 75,
+    lanes: { hihat: 'x.xxx.xxx.xxx.xx', snare: '........x.......', kick: 'x.....x.......x.' } },
+  { name: 'Tom groove', bpm: 85,
+    lanes: { tom3: 'x..x..x...x..x..', tom1: '....x.......x...', snare: '..........x.....', kick: 'x.....x.x.......' } },
+];
+
+// Lanes left to right as seen from the throne. The kick is a bar across all lanes.
+const LANES = ['hihat', 'snare', 'crash1', 'tom1', 'tom2', 'tom3', 'crash2', 'ride'];
+const padInfo = id => PADS.find(p => p.id === id);
+const cssColor = id => getComputedStyle(document.documentElement).getPropertyValue('--' + id).trim();
+
+const $ = id => document.getElementById(id);
+const beatSel = $('beat'), bpmIn = $('bpm'), barsSel = $('bars'), speedIn = $('speed'), latIn = $('latency'), clickIn = $('click');
+BEATS.forEach((b, i) => beatSel.add(new Option(b.name, i)));
+const PREF_KEY = 'drumhero.play.v1';
+let prefs = { beat: 0, bpm: BEATS[0].bpm, speed: 1, latency: 0, backing: 'synth', midiOut: '', backVol: 80, padSounds: false, padForward: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
+beatSel.value = prefs.beat; bpmIn.value = prefs.bpm; speedIn.value = prefs.speed; latIn.value = prefs.latency;
+$('backing').value = prefs.backing; $('backVol').value = prefs.backVol; $('padSounds').checked = prefs.padSounds; $('padForward').checked = prefs.padForward;
+$('midiOutField').hidden = prefs.backing !== 'midi';
+function syncLabels() {
+  $('bpmLabel').textContent = bpmIn.value;
+  $('speedLabel').textContent = (+speedIn.value).toFixed(1) + 'x';
+  $('latLabel').textContent = latIn.value;
+  $('backVolLabel').textContent = $('backVol').value;
+  prefs = { beat: +beatSel.value, bpm: +bpmIn.value, speed: +speedIn.value, latency: +latIn.value,
+    backing: $('backing').value, midiOut: $('midiOut').value || prefs.midiOut, backVol: +$('backVol').value, padSounds: $('padSounds').checked, padForward: $('padForward').checked };
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+}
+beatSel.onchange = () => { bpmIn.value = BEATS[beatSel.value].bpm; syncLabels(); };
+for (const i of [bpmIn, speedIn, latIn]) i.oninput = syncLabels;
+syncLabels();
+
+function buildChart(beat, bars, bpm) {
+  const step = 60000 / bpm / 4;            // one 16th note in ms
+  const notes = [];
+  for (let bar = 0; bar < bars; bar++) {
+    const isFill = bar % 4 === 3;
+    const afterFill = bar > 0 && bar % 4 === 0;
+    const lanes = isFill ? FILL : beat.lanes;
+    for (const pad in lanes) {
+      [...lanes[pad]].forEach((c, i) => {
+        if (c !== 'x') return;
+        let p = pad;
+        // Crash on 1 after a fill, alternating between the two crashes.
+        if (afterFill && i === 0 && (pad === 'hihat' || pad === 'ride')) p = (bar / 4) % 2 ? 'crash1' : 'crash2';
+        notes.push({ t: (bar * 16 + i) * step, step: bar * 16 + i, pad: p, judged: null });
+      });
+    }
+  }
+  notes.sort((a, b) => a.t - b.t);
+  return notes;
+}
+
+// ---------- Audio click ----------
+let actx = null;
+function clickAt(ctxTime, accent) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.value = accent ? 1600 : 1000;
+  g.gain.setValueAtTime(accent ? 0.5 : 0.3, ctxTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctxTime + 0.05);
+  o.connect(g).connect(actx.destination);
+  o.start(ctxTime); o.stop(ctxTime + 0.06);
+}
+function ensureAudio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  actx.resume();
+}
+
+// ---------- Built-in drum sounds ----------
+// Synthesised in the browser so no sample files are needed.
+let noiseBuf = null;
+function noise() {
+  if (!noiseBuf) {
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = actx.createBufferSource(); s.buffer = noiseBuf; return s;
+}
+function env(t, peak, decay) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(peak, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+  g.connect(actx.destination);
+  return g;
+}
+function tone(t, f0, f1, peak, decay) {
+  const o = actx.createOscillator();
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + decay * 0.6);
+  o.connect(env(t, peak, decay));
+  o.start(t); o.stop(t + decay + 0.05);
+}
+function hiss(t, type, freq, peak, decay) {
+  const n = noise(), f = actx.createBiquadFilter();
+  f.type = type; f.frequency.value = freq;
+  n.connect(f).connect(env(t, peak, decay));
+  n.start(t); n.stop(t + decay + 0.05);
+}
+const TOM_PITCH = { tom1: 220, tom2: 160, tom3: 110 };
+function drumSound(pad, vel, t, open) {
+  const v = Math.pow(vel / 127, 1.5);
+  if (v <= 0) return;
+  if (pad === 'kick') { tone(t, 150, 45, 1.0 * v, 0.35); hiss(t, 'lowpass', 1200, 0.15 * v, 0.02); }
+  else if (pad === 'snare') { tone(t, 240, 170, 0.45 * v, 0.1); hiss(t, 'highpass', 1500, 0.6 * v, 0.18); }
+  else if (TOM_PITCH[pad]) { tone(t, TOM_PITCH[pad] * 1.4, TOM_PITCH[pad], 0.8 * v, 0.4); }
+  else if (pad === 'hihat') hiss(t, 'highpass', 7000, 0.35 * v, open ? 0.35 : 0.05);
+  else if (pad === 'hhpedal') hiss(t, 'highpass', 6000, 0.2 * v, 0.04);
+  else if (pad === 'ride') { hiss(t, 'bandpass', 9000, 0.22 * v, 0.6); tone(t, 520, 500, 0.05 * v, 0.5); }
+  else if (pad === 'crash1' || pad === 'crash2') hiss(t, 'highpass', pad === 'crash1' ? 4000 : 3200, 0.45 * v, 1.4);
+}
+
+// ---------- Backing drums ----------
+// General MIDI drum notes, which EZdrummer's default map follows.
+const GM_NOTE = { kick: 36, snare: 38, hihat: 42, hhpedal: 44, tom1: 48, tom2: 45, tom3: 43, crash1: 49, crash2: 57, ride: 51 };
+const MIDI_CH = 9;   // channel 10, the usual drum channel
+let midiOut = null;
+const backingSel = $('backing'), midiOutSel = $('midiOut'), backVolIn = $('backVol'), padSoundsIn = $('padSounds');
+
+function refreshOutputs() {
+  if (!midiAccess) return;
+  const outs = [...midiAccess.outputs.values()];
+  const prev = midiOutSel.value || prefs.midiOut;
+  midiOutSel.innerHTML = outs.length ? '' : '<option value="">No MIDI output found</option>';
+  for (const o of outs) midiOutSel.add(new Option(o.name, o.name));
+  // Prefer the Mac's IAC Driver bus, which EZdrummer can listen to.
+  const iac = outs.find(o => /iac/i.test(o.name));
+  midiOutSel.value = outs.some(o => o.name === prev) ? prev : (iac || outs[0] || {}).name || '';
+  selectOutput();
+}
+function selectOutput() {
+  midiOut = midiAccess && [...midiAccess.outputs.values()].find(o => o.name === midiOutSel.value) || null;
+  syncLabels();
+}
+// Backing velocity: louder on the beat, softer on the 16ths in between.
+function backingVel(n) {
+  const pos = n.step % 16;
+  const base = pos % 4 === 0 ? 110 : pos % 2 === 0 ? 90 : 70;
+  return Math.max(1, Math.round(base * backVolIn.value / 100));
+}
+function playBacking(n, perfTime) {
+  const vel = backingVel(n);
+  if (backingSel.value === 'synth') {
+    drumSound(n.pad, vel, actx.currentTime + Math.max(0, perfTime - performance.now()) / 1000, false);
+  } else if (backingSel.value === 'midi' && midiOut) {
+    const note = GM_NOTE[n.pad];
+    midiOut.send([0x90 | MIDI_CH, note, Math.min(127, vel)], perfTime);
+    midiOut.send([0x80 | MIDI_CH, note, 0], perfTime + 80);
+  }
+}
+function syncBackingUi() {
+  $('midiOutField').hidden = backingSel.value !== 'midi';
+  if (backingSel.value === 'midi' && !midiAccess) connect();
+  if (backingSel.value !== 'off' || padSoundsIn.checked) ensureAudio();
+  syncLabels();
+}
+backingSel.onchange = syncBackingUi;
+padSoundsIn.onchange = syncBackingUi;
+$('padForward').onchange = () => { if (!midiAccess) connect(); syncLabels(); };
+midiOutSel.onchange = selectOutput;
+backVolIn.oninput = syncLabels;
+
+// ---------- Game state ----------
+const WIN = { perfect: 35, good: 75, ok: 120 };   // ms either side of the note
+const POINTS = { perfect: 100, good: 70, ok: 40 };
+let game = null;
+
+function startGame() {
+  stopGame(false);
+  document.activeElement && document.activeElement.blur();
+  $('results').hidden = true;
+  ensureAudio();
+  const beat = BEATS[beatSel.value], bpm = +bpmIn.value, bars = +barsSel.value;
+  const beatMs = 60000 / bpm;
+  const countIn = beatMs * 4;
+  game = {
+    beat, bpm, bars, beatMs,
+    notes: buildChart(beat, bars, bpm),
+    start: performance.now() + countIn + 300,   // song time 0
+    end: 0, score: 0, streak: 0, best: 0, extra: 0,
+    nextClick: -4, nextNote: 0, flashes: {}, popups: [],
+    stats: {},
+  };
+  game.end = bars * 4 * beatMs;
+  for (const id of [...LANES, 'kick']) game.stats[id] = { hits: 0, misses: 0, offsets: [] };
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+function stopGame(showResults) {
+  if (!game) return;
+  const g = game; game = null;
+  if (showResults) renderResults(g); else drawIdle();
+}
+
+function multiplier(streak) { return Math.min(4, 1 + Math.floor(streak / 10)); }
+
+window.addEventListener('drumhit', e => {
+  if (!game) return;
+  const { pad, time } = e.detail;
+  if (!pad || pad === 'hhpedal') return;
+  const t = time - game.start - prefs.latency;
+  // Find the closest unjudged note on this pad inside the hit window.
+  let best = null;
+  for (const n of game.notes) {
+    if (n.t - t > WIN.ok) break;
+    if (n.judged || n.pad !== pad) continue;
+    if (Math.abs(n.t - t) <= WIN.ok && (!best || Math.abs(n.t - t) < Math.abs(best.t - t))) best = n;
+  }
+  game.flashes[pad] = performance.now();
+  if (!best) { game.extra++; return; }
+  const off = t - best.t;
+  const a = Math.abs(off);
+  const grade = a <= WIN.perfect ? 'perfect' : a <= WIN.good ? 'good' : 'ok';
+  best.judged = grade;
+  game.streak++; game.best = Math.max(game.best, game.streak);
+  game.score += POINTS[grade] * multiplier(game.streak);
+  const s = game.stats[pad]; s.hits++; s.offsets.push(off);
+  const word = grade === 'perfect' ? 'Perfect' : off < 0 ? 'Early' : 'Late';
+  game.popups.push({ pad, word, grade, at: performance.now() });
+  updateHud(word);
+});
+
+function updateHud(word) {
+  const g = game;
+  $('score').textContent = g ? g.score.toLocaleString() : 0;
+  $('combo').textContent = 'Streak ' + (g ? g.streak : 0);
+  $('mult').textContent = 'x' + multiplier(g ? g.streak : 0);
+  if (word !== undefined) $('judge').textContent = word;
+}
+
+// ---------- Drawing the highway ----------
+const cv = $('highway'), cx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function sizeCanvas() {
+  dpr = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', () => { if (!$('playView').hidden) { sizeCanvas(); if (!game) drawIdle(); } });
+
+function laneGeom() {
+  const hw = Math.min(W - 24, 760), left = (W - hw) / 2, lw = hw / LANES.length;
+  return { left, lw, hw, hitY: H - 70 };
+}
+
+function drawBoard(songT, g) {
+  const { left, lw, hw, hitY } = laneGeom();
+  cx.clearRect(0, 0, W, H);
+  // Lanes
+  LANES.forEach((id, i) => {
+    const x = left + i * lw;
+    cx.fillStyle = i % 2 ? '#10131a' : '#0c0f15';
+    cx.fillRect(x, 0, lw, H);
+    const flash = g && g.flashes[id] && performance.now() - g.flashes[id] < 120;
+    cx.globalAlpha = flash ? 0.9 : 0.35;
+    cx.fillStyle = cssColor(id);
+    cx.fillRect(x + 4, hitY - 6, lw - 8, 12);
+    cx.globalAlpha = 1;
+    cx.fillStyle = '#8a91a3'; cx.font = '600 12px system-ui'; cx.textAlign = 'center';
+    cx.fillText(padInfo(id).name, x + lw / 2, H - 22);
+  });
+  // Kick line
+  const kflash = g && g.flashes.kick && performance.now() - g.flashes.kick < 120;
+  cx.fillStyle = cssColor('kick'); cx.globalAlpha = kflash ? 1 : 0.5;
+  cx.fillRect(left, hitY + 12, hw, 4); cx.globalAlpha = 1;
+  if (!g) return;
+
+  const pxPerMs = (H * 0.85) / (1800 / prefs.speed);
+  // Beat lines
+  for (let b = Math.floor(songT / g.beatMs); ; b++) {
+    const y = hitY - (b * g.beatMs - songT) * pxPerMs;
+    if (y < 0) break;
+    if (y > hitY) continue;
+    cx.fillStyle = b % 4 === 0 ? '#2f3542' : '#1b1f28';
+    cx.fillRect(left, y, hw, b % 4 === 0 ? 2 : 1);
+  }
+  // Notes: kick bars first so drum and cymbal gems draw on top of them.
+  const visible = g.notes.filter(n => n.pad === 'kick').concat(g.notes.filter(n => n.pad !== 'kick'));
+  for (const n of visible) {
+    if (n.judged && n.judged !== 'miss') continue;
+    const y = hitY - (n.t - songT) * pxPerMs;
+    if (y < -20 || y > H + 20) continue;
+    cx.globalAlpha = n.judged === 'miss' ? 0.25 : 1;
+    if (n.pad === 'kick') {
+      cx.fillStyle = cssColor('kick');
+      cx.fillRect(left + 2, y - 4, hw - 4, 8);
+    } else {
+      const i = LANES.indexOf(n.pad), x = left + i * lw + lw / 2;
+      cx.fillStyle = cssColor(n.pad);
+      if (padInfo(n.pad).cym) {
+        // Cymbal gem: a diamond.
+        const s = Math.min(lw * 0.32, 22);
+        cx.beginPath(); cx.moveTo(x, y - s); cx.lineTo(x + s * 1.3, y); cx.lineTo(x, y + s); cx.lineTo(x - s * 1.3, y); cx.closePath(); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.6)'; cx.beginPath(); cx.arc(x, y, 3, 0, 7); cx.fill();
+      } else {
+        // Drum gem: a rounded bar.
+        const w = lw * 0.74, h = 16;
+        cx.beginPath(); cx.roundRect(x - w / 2, y - h / 2, w, h, 8); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(x - w / 2 + 8, y - h / 2 + 3, w - 16, 3);
+      }
+    }
+    cx.globalAlpha = 1;
+  }
+  // Hit popups
+  const now = performance.now();
+  g.popups = g.popups.filter(p => now - p.at < 450);
+  for (const p of g.popups) {
+    const i = LANES.indexOf(p.pad);
+    const x = i < 0 ? W / 2 : left + i * lw + lw / 2;
+    cx.globalAlpha = 1 - (now - p.at) / 450;
+    cx.fillStyle = p.grade === 'perfect' ? '#ffffff' : p.grade === 'good' ? '#c9d1e3' : '#8a91a3';
+    cx.font = '700 14px system-ui'; cx.textAlign = 'center';
+    cx.fillText(p.word, x, hitY - 26 - (now - p.at) / 12);
+    cx.globalAlpha = 1;
+  }
+  // Count-in
+  if (songT < 0) {
+    const n = Math.ceil(-songT / g.beatMs);
+    if (n <= 4) { cx.fillStyle = '#e8eaf0'; cx.font = '800 72px system-ui'; cx.textAlign = 'center'; cx.fillText(n, W / 2, H / 2); }
+  }
+}
+
+function drawIdle() {
+  if (!W) sizeCanvas();
+  drawBoard(0, null);
+  cx.fillStyle = '#e8eaf0'; cx.font = '700 22px system-ui'; cx.textAlign = 'center';
+  cx.fillText('Pick a beat and press Start', W / 2, H / 2 - 10);
+  cx.fillStyle = '#8a91a3'; cx.font = '14px system-ui';
+  cx.fillText('Drums are bars, cymbals are diamonds, the orange line is the kick', W / 2, H / 2 + 18);
+}
+
+function frame() {
+  const g = game;
+  if (!g) return;
+  const now = performance.now();
+  const songT = now - g.start;
+  // Schedule metronome clicks a little ahead of time.
+  while (g.nextClick * g.beatMs < songT + 120 && g.nextClick * g.beatMs <= g.end) {
+    const beatT = g.start + g.nextClick * g.beatMs;
+    if (clickIn.checked || g.nextClick < 0) clickAt(actx.currentTime + Math.max(0, beatT - now) / 1000, ((g.nextClick % 4) + 4) % 4 === 0);
+    g.nextClick++;
+  }
+  // Schedule backing drums the same way.
+  while (g.nextNote < g.notes.length && g.notes[g.nextNote].t < songT + 120) {
+    if (backingSel.value !== 'off') playBacking(g.notes[g.nextNote], g.start + g.notes[g.nextNote].t);
+    g.nextNote++;
+  }
+  // Mark notes that slid past the window as misses.
+  for (const n of g.notes) {
+    if (n.t > songT - WIN.ok - prefs.latency) break;
+    if (!n.judged) {
+      n.judged = 'miss'; g.streak = 0; g.stats[n.pad].misses++;
+      updateHud('Miss');
+    }
+  }
+  drawBoard(songT, g);
+  if (songT > g.end + 1200) { stopGame(true); return; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Results ----------
+function renderResults(g) {
+  const all = g.notes.length;
+  const count = k => g.notes.filter(n => n.judged === k).length;
+  const perfect = count('perfect'), good = count('good'), ok = count('ok'), miss = count('miss');
+  const pct = all ? Math.round((perfect + good + ok) / all * 100) : 0;
+  const stars = pct >= 98 ? 5 : pct >= 92 ? 4 : pct >= 80 ? 3 : pct >= 65 ? 2 : 1;
+  let rows = '';
+  for (const id of ['kick', ...LANES]) {
+    const s = g.stats[id];
+    if (!s.hits && !s.misses) continue;
+    const avg = s.offsets.length ? Math.round(s.offsets.reduce((a, b) => a + b, 0) / s.offsets.length) : null;
+    const tag = avg === null ? '' : avg < -15 ? `<span class="tag rush">rushing ${-avg} ms</span>` : avg > 15 ? `<span class="tag drag">dragging ${avg} ms</span>` : '<span class="tag">on time</span>';
+    const name = id === 'kick' ? 'Kick' : padInfo(id).name;
+    rows += `<tr><td><span class="swatch${id !== 'kick' && padInfo(id).cym ? ' cym' : ''}" style="background:var(--${id})"></span>${name}</td>
+      <td>${s.hits}/${s.hits + s.misses}</td><td style="text-align:right">${tag}</td></tr>`;
+  }
+  $('resultsBody').innerHTML = `
+    <h3>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)} &nbsp;${g.score.toLocaleString()}</h3>
+    <div class="grade">${g.beat.name} at ${g.bpm} BPM · ${pct}% notes hit · best streak ${g.best}${g.extra ? ` · ${g.extra} extra hits` : ''}</div>
+    <div class="tally"><div><b>${perfect}</b>Perfect</div><div><b>${good}</b>Good</div><div><b>${ok}</b>OK</div><div><b>${miss}</b>Miss</div></div>
+    <table>${rows}</table>
+    <div class="row"><button class="primary" id="again">Play again</button><button id="closeRes">Close</button></div>`;
+  $('results').hidden = false;
+  $('again').onclick = startGame;
+  $('closeRes').onclick = () => { $('results').hidden = true; drawIdle(); };
+}
+
+$('start').onclick = startGame;
+$('stop').onclick = () => stopGame(false);
+</script>
+</body>
+</html>

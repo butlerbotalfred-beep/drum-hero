@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Hero · Band mixer</title>
+<style>
+  :root { --bg: #0d1013; --panel: #161b20; --line: #26303a; --text: #e8edf2; --muted: #8b98a5; --accent: #7bd23c; --drum: #f0a23a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -10%, #1b2530, var(--bg)); color: var(--text);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; justify-content: center; padding: 48px 20px; }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .songs { display: grid; gap: 10px; margin-bottom: 24px; }
+  .song { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px;
+          background: var(--panel); border: 1px solid var(--line); }
+  .song:hover { border-color: #3a4652; }
+  .song[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .song small { color: var(--muted); }
+  .deck { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .transport { display: flex; align-items: center; gap: 14px; }
+  .play { all: unset; cursor: pointer; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #0b1206; display: grid; place-items: center; flex: none; }
+  .play:disabled { opacity: .4; cursor: default; }
+  .play svg { width: 22px; height: 22px; }
+  .time { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .faders { display: grid; gap: 18px; margin-top: 22px; }
+  .fader label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .fader b { font-weight: 600; }
+  .fader span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  #drums { accent-color: var(--drum); }
+  .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .row { display: flex; gap: 18px; align-items: center; margin-top: 18px; color: var(--muted); }
+  .row label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .presets { display: flex; gap: 8px; margin-left: auto; }
+  .presets button { all: unset; cursor: pointer; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--text); font-size: 13px; }
+  .presets button:hover { border-color: #3a4652; }
+  .sounds { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .sounds button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; }
+  .sounds button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 22px; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Band mixer</h1>
+  <p class="sub">The Rob Brown tom beats, played exactly as written, with a band. Slide the drums down to play along with just the band.</p>
+  <div class="songs" id="songs"></div>
+  <section class="deck">
+    <div class="transport">
+      <button class="play" id="play" disabled aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="icon" d="M7 4.5v15l12-7.5z"/></svg></button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+      <div class="time" id="time">0:00 / 0:00</div>
+    </div>
+    <div class="sounds" id="sounds" hidden></div>
+    <div class="faders">
+      <div class="fader">
+        <label for="drums"><b>Drums</b><span id="drumsV">100%</span></label>
+        <input type="range" id="drums" min="0" max="100" value="100">
+        <div class="ticks"><span>Band only</span><span>Full mix</span></div>
+      </div>
+      <div class="fader">
+        <label for="band"><b>Band</b><span id="bandV">100%</span></label>
+        <input type="range" id="band" min="0" max="100" value="100">
+      </div>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="loop" checked> Loop</label>
+      <div class="presets">
+        <button data-d="100">Full mix</button><button data-d="50">Drums half</button><button data-d="0">Band only</button>
+      </div>
+    </div>
+  </section>
+  <p class="note"><kbd>Space</kbd> play or pause · <kbd>↑</kbd> <kbd>↓</kbd> drums up or down · <kbd>1</kbd> <kbd>2</kbd> switch band sound.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let ctx, buf, src, startAt = 0, offset = 0, playing = false, bandG, drumG, cur, raf;
+const cache = {};
+const taper = v => Math.pow(v / 100, 2);          // a fader that feels even to the ear
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function ensureCtx() {
+  if (ctx) return;
+  ctx = new AudioContext();
+  bandG = ctx.createGain(); drumG = ctx.createGain();
+  bandG.connect(ctx.destination); drumG.connect(ctx.destination);
+  setLevels();
+}
+function setLevels() {
+  const d = +$('drums').value, b = +$('band').value;
+  $('drumsV').textContent = d + '%'; $('bandV').textContent = b + '%';
+  localStorage.setItem('dhStemDrums', d);
+  if (!ctx) return;
+  drumG.gain.setTargetAtTime(taper(d), ctx.currentTime, 0.02);
+  bandG.gain.setTargetAtTime(taper(b), ctx.currentTime, 0.02);
+}
+function position() { return playing ? (ctx.currentTime - startAt) : offset; }
+function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+function start(at) {
+  stopSrc();
+  src = ctx.createBufferSource(); src.buffer = buf;
+  const split = ctx.createChannelSplitter(buf.numberOfChannels), mb = ctx.createChannelMerger(2), md = ctx.createChannelMerger(2);
+  src.connect(split);
+  if (buf.numberOfChannels >= 4) {
+    split.connect(mb, 0, 0); split.connect(mb, 1, 1); split.connect(md, 2, 0); split.connect(md, 3, 1);
+  } else { split.connect(mb, 0, 0); split.connect(mb, Math.min(1, buf.numberOfChannels - 1), 1); }
+  mb.connect(bandG); md.connect(drumG);
+  src.onended = () => { if (!playing) return; if ($('loop').checked) start(0); else { playing = false; offset = 0; ui(); } };
+  src.start(0, at); startAt = ctx.currentTime - at; playing = true; ui();
+}
+function toggle() {
+  if (!buf) return;
+  ensureCtx(); ctx.resume();
+  if (playing) { offset = position(); playing = false; stopSrc(); } else start(offset >= buf.duration - 0.05 ? 0 : offset);
+  ui();
+}
+function ui() {
+  $('icon').setAttribute('d', playing ? 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z' : 'M7 4.5v15l12-7.5z');
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function tick() {
+  if (buf) {
+    const p = Math.min(position(), buf.duration);
+    if (!seeking) $('seek').value = Math.round(p / buf.duration * 1000);
+    $('time').textContent = fmt(p) + ' / ' + fmt(buf.duration);
+  }
+  raf = requestAnimationFrame(tick);
+}
+let seeking = false;
+$('seek').addEventListener('input', () => { seeking = true; });
+$('seek').addEventListener('change', () => {
+  seeking = false; if (!buf) return;
+  const t = $('seek').value / 1000 * buf.duration;
+  if (playing) start(t); else offset = t;
+});
+let vari = 0;   // which band sound is playing (an A/B choice when the lesson lists alternatives)
+const alts = l => l.alts && l.alts.length ? l.alts : [{ label: 'Band', audio: l.audio }];
+async function load(file) {
+  if (!cache[file]) cache[file] = await ctx.decodeAudioData(await (await fetch('/lessons/' + file, { cache: 'no-store' })).arrayBuffer());
+  return cache[file];
+}
+function showAlts(l) {
+  const a = alts(l), box = $('sounds'); box.innerHTML = ''; box.hidden = a.length < 2;
+  a.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x.label; b.setAttribute('aria-pressed', i === vari);
+    b.onclick = () => choose(i); box.appendChild(b); });
+}
+async function choose(i) {      // swap the band sound in place: same spot, keeps playing, for a fair A/B
+  const at = position(), was = playing; vari = i; showAlts(cur);
+  const b = await load(alts(cur)[vari].audio);
+  if (playing) { playing = false; stopSrc(); }
+  buf = b; offset = Math.min(at, buf.duration - 0.1); if (was) start(offset); else ui();
+}
+async function pick(l, btn) {
+  document.querySelectorAll('.song').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  const was = playing; if (playing) { playing = false; stopSrc(); }
+  ensureCtx(); cur = l; vari = Math.min(vari, alts(l).length - 1); showAlts(l);
+  $('play').disabled = true; $('time').textContent = 'Loading…';
+  buf = await load(alts(l)[vari].audio); offset = 0; $('play').disabled = false;
+  if (was) start(0); else ui();
+}
+document.addEventListener('keydown', e => { if (/^Digit[1-9]$/.test(e.code) && cur && alts(cur)[+e.code.slice(5) - 1]) choose(+e.code.slice(5) - 1); });
+$('play').onclick = toggle;
+$('drums').oninput = setLevels; $('band').oninput = setLevels;
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => { $('drums').value = b.dataset.d; setLevels(); });
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); $('drums').value = +$('drums').value + (e.code === 'ArrowUp' ? 5 : -5); setLevels(); }
+});
+(async () => {
+  const saved = localStorage.getItem('dhStemDrums'); if (saved != null) $('drums').value = saved;
+  setLevels();
+  const list = (await (await fetch('/lessons/manifest.json', { cache: 'no-store' })).json()).filter(l => l.stems);
+  list.forEach((l, i) => {
+    const b = document.createElement('button'); b.className = 'song'; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<span>${l.title}</span><small>${l.feel || ''}</small>`;
+    b.onclick = () => pick(l, b); $('songs').appendChild(b);
+    if (i === 0) { b.setAttribute('aria-pressed', 'true'); $('time').textContent = 'Pick a song'; }
+  });
+  // Decoding needs no user click, so the first song is ready to play straight away.
+  if (list[0]) pick(list[0], document.querySelector('.song'));
+  tick();
+})();
+</script>
+</body>
+</html>

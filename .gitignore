@@ -1,0 +1,43 @@
+# --- Licensed or copyrighted material: never commit ---
+# Worship drums MIDI pack (licence forbids redistribution)
+*Worship*MIDI*/
+*.mid
+*.midi
+# Worship Drumming Academy content, lesson charts/media, teacher PDFs
+wda/
+game/lessons/
+lessons/
+sources/
+pas-rudiments.pdf
+*.pdf
+# Downloaded YouTube / lesson audio and video, stems, slowed copies
+*.mp4
+*.mov
+*.m4a
+*.mp3
+*.flac
+*.wav
+!game-src/rig/fixtures/click-74bpm.wav
+# Hand transcriptions of paid/third-party lessons
+lessons-pipeline/sheets-by-hand/
+lessons-pipeline/dl/
+lessons-pipeline/out/
+lessons-pipeline/backing/*/
+
+# --- Big or generated stuff ---
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+game-src/dist/
+tools/dist/
+game-src/kit-source/**/Samples/
+game/index.prev-*.html
+*.prev-*
+*.tar.gz
+*.tgz
+*.dmg
+*.app/
+*.log
+.DS_Store

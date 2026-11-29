@@ -1,0 +1,1976 @@
+{
+ "pack": "Ultimate Worship MIDI Drum Pack",
+ "drumAssignment": {
+  "36": "kick",
+  "38": "snare",
+  "40": "snare",
+  "41": "tom3",
+  "42": "hihat",
+  "43": "tom3",
+  "45": "tom2",
+  "46": "hihat-open",
+  "48": "tom1",
+  "49": "crash1",
+  "50": "tom1",
+  "51": "ride",
+  "52": "ride",
+  "57": "crash2"
+ },
+ "fileCount": 50,
+ "filesPerFolder": {
+  "Builds": 10,
+  "Closed Hat Grooves": 10,
+  "Fills": 4,
+  "Open Hat Grooves": 10,
+  "Ride Grooves": 6,
+  "Tom Grooves": 10
+ },
+ "totalNotes": 2953,
+ "totalHits": 2945,
+ "totalNotesByPitch": {
+  "36": 786,
+  "38": 572,
+  "40": 4,
+  "41": 80,
+  "42": 375,
+  "43": 277,
+  "45": 37,
+  "46": 310,
+  "48": 28,
+  "49": 71,
+  "50": 86,
+  "51": 91,
+  "52": 160,
+  "57": 76
+ },
+ "files": [
+  {
+   "folder": "Builds",
+   "title": "Build Before The BIG Build",
+   "sha256": "b05d9c0cc1294d1865c12418d836731a866a012a7b24ec28852370322b48fc6d",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 48,
+   "notesByPitch": {
+    "36": 16,
+    "38": 24,
+    "43": 4,
+    "50": 4
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "snare": 24,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "snare": 24,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "hits": 48,
+   "sameDrumSameTick": 0,
+   "velocityMin": 39,
+   "velocityMax": 114,
+   "velocitySum": 4210,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Build Before The Build",
+   "sha256": "d23601092dd6c7061248457bec7be41bab38343232e5308384baa5707637ac77",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 48,
+   "notesByPitch": {
+    "36": 16,
+    "51": 31,
+    "52": 1
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "ride": 32
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "ride": 32
+   },
+   "hits": 48,
+   "sameDrumSameTick": 0,
+   "velocityMin": 51,
+   "velocityMax": 99,
+   "velocitySum": 3728,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Classic Tom + Snare Rolls",
+   "sha256": "04a4f7fca9ebe6ae93439949d4f7cde3d03f20c2077637d741d262a9cdf7832d",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 89,
+   "notesByPitch": {
+    "36": 29,
+    "38": 31,
+    "43": 4,
+    "50": 4,
+    "52": 21
+   },
+   "notesByDrum": {
+    "kick": 29,
+    "ride": 21,
+    "snare": 31,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 29,
+    "ride": 21,
+    "snare": 31,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "hits": 89,
+   "sameDrumSameTick": 0,
+   "velocityMin": 31,
+   "velocityMax": 121,
+   "velocitySum": 7233,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Classic Tom + Snare",
+   "sha256": "761bd6a90c7e6ee9509bb04464dbbebcba197e368e0942a5f24914038a77fdb6",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 100,
+   "notesByPitch": {
+    "36": 24,
+    "38": 38,
+    "43": 37,
+    "57": 1
+   },
+   "notesByDrum": {
+    "crash2": 1,
+    "kick": 24,
+    "snare": 38,
+    "tom3": 37
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash2": 1,
+    "kick": 24,
+    "snare": 38,
+    "tom3": 37
+   },
+   "hits": 100,
+   "sameDrumSameTick": 0,
+   "velocityMin": 16,
+   "velocityMax": 109,
+   "velocitySum": 6146,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Cymbal Wash 2",
+   "sha256": "84406f97713a5077b0475fcddbefbe164cf482ce967c5bdba3704107d14c2562",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 82,
+   "notesByPitch": {
+    "36": 21,
+    "38": 20,
+    "49": 16,
+    "52": 9,
+    "57": 16
+   },
+   "notesByDrum": {
+    "crash1": 16,
+    "crash2": 16,
+    "kick": 21,
+    "ride": 9,
+    "snare": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 16,
+    "crash2": 16,
+    "kick": 21,
+    "ride": 9,
+    "snare": 20
+   },
+   "hits": 82,
+   "sameDrumSameTick": 0,
+   "velocityMin": 39,
+   "velocityMax": 119,
+   "velocitySum": 7391,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Cymbal Wash 3",
+   "sha256": "42d7b8edb9a4a8a8031499f8fdb08bec4a1dbe41a05fb4428023376857e29998",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 76,
+   "notesByPitch": {
+    "36": 12,
+    "49": 32,
+    "57": 32
+   },
+   "notesByDrum": {
+    "crash1": 32,
+    "crash2": 32,
+    "kick": 12
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 32,
+    "crash2": 32,
+    "kick": 12
+   },
+   "hits": 76,
+   "sameDrumSameTick": 0,
+   "velocityMin": 34,
+   "velocityMax": 118,
+   "velocitySum": 5600,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Cymbal Wash",
+   "sha256": "e30a46968d0cfa294453271f84950249fe713abae0c3eb3f4abaa888f1b00d3c",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 99,
+   "notesByPitch": {
+    "36": 20,
+    "38": 23,
+    "43": 24,
+    "49": 16,
+    "57": 16
+   },
+   "notesByDrum": {
+    "crash1": 16,
+    "crash2": 16,
+    "kick": 20,
+    "snare": 23,
+    "tom3": 24
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 16,
+    "crash2": 16,
+    "kick": 20,
+    "snare": 23,
+    "tom3": 24
+   },
+   "hits": 99,
+   "sameDrumSameTick": 0,
+   "velocityMin": 27,
+   "velocityMax": 123,
+   "velocitySum": 8853,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Kinda Like \"Who Else\"",
+   "sha256": "be434c3c6259b9d34a53ed66406694dd22abe9330f2d5e8a611e832ac77a2b4a",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 80,
+   "notesByPitch": {
+    "36": 32,
+    "38": 8,
+    "45": 37,
+    "52": 3
+   },
+   "notesByDrum": {
+    "kick": 32,
+    "ride": 3,
+    "snare": 8,
+    "tom2": 37
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 32,
+    "ride": 3,
+    "snare": 8,
+    "tom2": 37
+   },
+   "hits": 80,
+   "sameDrumSameTick": 0,
+   "velocityMin": 45,
+   "velocityMax": 119,
+   "velocitySum": 6476,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "My Favorite",
+   "sha256": "ca5916621a13ece1c9dcb4f3dcc5e25fc51d5219bddf0ee07965a8195f5126db",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 61,
+   "notesByPitch": {
+    "36": 8,
+    "38": 12,
+    "43": 20,
+    "50": 20,
+    "52": 1
+   },
+   "notesByDrum": {
+    "kick": 8,
+    "ride": 1,
+    "snare": 12,
+    "tom1": 20,
+    "tom3": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 8,
+    "ride": 1,
+    "snare": 12,
+    "tom1": 20,
+    "tom3": 20
+   },
+   "hits": 61,
+   "sameDrumSameTick": 0,
+   "velocityMin": 66,
+   "velocityMax": 108,
+   "velocitySum": 5650,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Builds",
+   "title": "Syncopated Build",
+   "sha256": "d06563c617db7f0c7880c76a7569699ee29b25b51d4db421fe4e288a27a57040",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 5,
+   "notes": 137,
+   "notesByPitch": {
+    "36": 24,
+    "38": 56,
+    "43": 55,
+    "52": 2
+   },
+   "notesByDrum": {
+    "kick": 24,
+    "ride": 2,
+    "snare": 56,
+    "tom3": 55
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 24,
+    "ride": 2,
+    "snare": 56,
+    "tom3": 55
+   },
+   "hits": 137,
+   "sameDrumSameTick": 0,
+   "velocityMin": 27,
+   "velocityMax": 116,
+   "velocitySum": 10624,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Busy Snare",
+   "sha256": "5e0391105c056d3ababa7719df5ce130c741443f8740b4f543c7f5d6586f6194",
+   "timeSignature": "4/4",
+   "bpm": 73.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 68,
+   "notesByPitch": {
+    "36": 16,
+    "38": 20,
+    "42": 30,
+    "46": 2
+   },
+   "notesByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 16,
+    "snare": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 16,
+    "snare": 20
+   },
+   "hits": 68,
+   "sameDrumSameTick": 0,
+   "velocityMin": 20,
+   "velocityMax": 121,
+   "velocitySum": 6903,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Cool Snare Placement",
+   "sha256": "8ad4fc7bf140326844f6e1a9ccebbf474402c14b78d48208b6dc335647015c4b",
+   "timeSignature": "4/4",
+   "bpm": 74.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 52,
+   "notesByPitch": {
+    "36": 12,
+    "38": 8,
+    "42": 30,
+    "46": 2
+   },
+   "notesByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 12,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 12,
+    "snare": 8
+   },
+   "hits": 52,
+   "sameDrumSameTick": 0,
+   "velocityMin": 53,
+   "velocityMax": 126,
+   "velocitySum": 5630,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Ghost Notes",
+   "sha256": "bfcc38e4296d85b4c5420497b7f1359d15c8c7914d83a0d3af1466cb00612780",
+   "timeSignature": "4/4",
+   "bpm": 84.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 68,
+   "notesByPitch": {
+    "36": 12,
+    "38": 24,
+    "42": 32
+   },
+   "notesByDrum": {
+    "hihat": 32,
+    "kick": 12,
+    "snare": 24
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 32,
+    "kick": 12,
+    "snare": 24
+   },
+   "hits": 68,
+   "sameDrumSameTick": 0,
+   "velocityMin": 12,
+   "velocityMax": 114,
+   "velocitySum": 4860,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Halftime Feel (Great for a Verse)",
+   "sha256": "5202cf76c98cd24f63eb49a09c9e640f43f3209354f7762460132c14131df920",
+   "timeSignature": "4/4",
+   "bpm": 74.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 81,
+   "notesByPitch": {
+    "36": 13,
+    "38": 4,
+    "42": 62,
+    "46": 2
+   },
+   "notesByDrum": {
+    "hihat": 62,
+    "hihat-open": 2,
+    "kick": 13,
+    "snare": 4
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 62,
+    "hihat-open": 2,
+    "kick": 13,
+    "snare": 4
+   },
+   "hits": 81,
+   "sameDrumSameTick": 0,
+   "velocityMin": 69,
+   "velocityMax": 121,
+   "velocitySum": 8161,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Phil Wickham Style 2",
+   "sha256": "ea17f2fed0f84f2342fb5e20613281649b072fdc0d516b7f3728d7d0e3135121",
+   "timeSignature": "4/4",
+   "bpm": 77.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 56,
+   "notesByPitch": {
+    "36": 12,
+    "38": 16,
+    "42": 28
+   },
+   "notesByDrum": {
+    "hihat": 28,
+    "kick": 12,
+    "snare": 16
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 28,
+    "kick": 12,
+    "snare": 16
+   },
+   "hits": 56,
+   "sameDrumSameTick": 0,
+   "velocityMin": 66,
+   "velocityMax": 116,
+   "velocitySum": 5557,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Phil Wickham Style",
+   "sha256": "b87bb9b61033019f300d703cd303898149c5e86e68ac2135260ed6c370fe5989",
+   "timeSignature": "4/4",
+   "bpm": 73.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 84,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "42": 56,
+    "46": 4
+   },
+   "notesByDrum": {
+    "hihat": 56,
+    "hihat-open": 4,
+    "kick": 16,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 56,
+    "hihat-open": 4,
+    "kick": 16,
+    "snare": 8
+   },
+   "hits": 84,
+   "sameDrumSameTick": 0,
+   "velocityMin": 48,
+   "velocityMax": 119,
+   "velocitySum": 7499,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Straight Up",
+   "sha256": "ba0884a8cff6cad5bfaa09e744436fe4b9dbf66a659e09e8ff190559ec1f2dd5",
+   "timeSignature": "4/4",
+   "bpm": 75.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 52,
+   "notesByPitch": {
+    "36": 12,
+    "38": 8,
+    "42": 30,
+    "46": 2
+   },
+   "notesByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 12,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 30,
+    "hihat-open": 2,
+    "kick": 12,
+    "snare": 8
+   },
+   "hits": 52,
+   "sameDrumSameTick": 0,
+   "velocityMin": 41,
+   "velocityMax": 114,
+   "velocitySum": 4400,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Triplet Feel",
+   "sha256": "04f6f3349fde3044bb8a4979bb90fd6786c9165279943fb548141d3089f609ee",
+   "timeSignature": "4/4",
+   "bpm": 107.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 64,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "42": 40
+   },
+   "notesByDrum": {
+    "hihat": 40,
+    "kick": 16,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 40,
+    "kick": 16,
+    "snare": 8
+   },
+   "hits": 64,
+   "sameDrumSameTick": 0,
+   "velocityMin": 90,
+   "velocityMax": 119,
+   "velocitySum": 6961,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Ultimate Worship MIDI Drum Pack ",
+   "sha256": "608ebb41be488170352b942f9bf705b95661ce9b5c68274a9d6434befb49ab1c",
+   "timeSignature": "4/4",
+   "bpm": 73.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 62,
+   "notesByPitch": {
+    "36": 16,
+    "38": 10,
+    "42": 32,
+    "46": 4
+   },
+   "notesByDrum": {
+    "hihat": 32,
+    "hihat-open": 4,
+    "kick": 16,
+    "snare": 10
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 32,
+    "hihat-open": 4,
+    "kick": 16,
+    "snare": 10
+   },
+   "hits": 62,
+   "sameDrumSameTick": 0,
+   "velocityMin": 34,
+   "velocityMax": 125,
+   "velocitySum": 6666,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Closed Hat Grooves",
+   "title": "Verse Ready",
+   "sha256": "6cf66669f061e153c9be4c1e03c336db53d01d5b6b736cf192071e6ce203a97c",
+   "timeSignature": "4/4",
+   "bpm": 73.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 52,
+   "notesByPitch": {
+    "36": 12,
+    "38": 4,
+    "40": 4,
+    "42": 32
+   },
+   "notesByDrum": {
+    "hihat": 32,
+    "kick": 12,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 32,
+    "kick": 12,
+    "snare": 4
+   },
+   "hits": 48,
+   "sameDrumSameTick": 4,
+   "velocityMin": 44,
+   "velocityMax": 115,
+   "velocitySum": 4311,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Fills",
+   "title": "Before Your 2nd Chorus",
+   "sha256": "41a5f2a6ca5c5b07fb5ea7c7d772e85401534810fb18577fe231d6ba28fb1b8d",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 1,
+   "notes": 18,
+   "notesByPitch": {
+    "36": 6,
+    "38": 7,
+    "46": 5
+   },
+   "notesByDrum": {
+    "hihat-open": 5,
+    "kick": 6,
+    "snare": 7
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 5,
+    "kick": 6,
+    "snare": 7
+   },
+   "hits": 18,
+   "sameDrumSameTick": 0,
+   "velocityMin": 81,
+   "velocityMax": 120,
+   "velocitySum": 1983,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Fills",
+   "title": "Open The Doors 2",
+   "sha256": "a0b74d7ad530266bb9c7294b573c36c16c5f04f09fd71d75c6f65dd7853bb679",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 1,
+   "notes": 7,
+   "notesByPitch": {
+    "36": 1,
+    "38": 1,
+    "43": 2,
+    "50": 3
+   },
+   "notesByDrum": {
+    "kick": 1,
+    "snare": 1,
+    "tom1": 3,
+    "tom3": 2
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 1,
+    "snare": 1,
+    "tom1": 3,
+    "tom3": 2
+   },
+   "hits": 7,
+   "sameDrumSameTick": 0,
+   "velocityMin": 68,
+   "velocityMax": 119,
+   "velocitySum": 668,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Fills",
+   "title": "Open the Doors",
+   "sha256": "a2d26681757d531a69893e3bb9a274e241b547b59bf82627599ea68503c905dc",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 1,
+   "notes": 10,
+   "notesByPitch": {
+    "36": 4,
+    "38": 6
+   },
+   "notesByDrum": {
+    "kick": 4,
+    "snare": 6
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 4,
+    "snare": 6
+   },
+   "hits": 10,
+   "sameDrumSameTick": 0,
+   "velocityMin": 90,
+   "velocityMax": 113,
+   "velocitySum": 1046,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Fills",
+   "title": "Simple Roll",
+   "sha256": "28a2a80c11219cd91e647d937ee45c0b906498a87509da1627d4bcaaa88578c5",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 1,
+   "notes": 8,
+   "notesByPitch": {
+    "36": 2,
+    "38": 2,
+    "43": 2,
+    "50": 2
+   },
+   "notesByDrum": {
+    "kick": 2,
+    "snare": 2,
+    "tom1": 2,
+    "tom3": 2
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 2,
+    "snare": 2,
+    "tom1": 2,
+    "tom3": 2
+   },
+   "hits": 8,
+   "sameDrumSameTick": 0,
+   "velocityMin": 86,
+   "velocityMax": 121,
+   "velocitySum": 829,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Cool Hits (Think ELEV RHYTHM)",
+   "sha256": "f16b2db51d9c5d0e3eafa44850bcbc0ea5ae28c0af4b3adf1623d86052cef36b",
+   "timeSignature": "4/4",
+   "bpm": 106.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 22,
+   "notesByPitch": {
+    "36": 12,
+    "38": 4,
+    "46": 6
+   },
+   "notesByDrum": {
+    "hihat-open": 6,
+    "kick": 12,
+    "snare": 4
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 6,
+    "kick": 12,
+    "snare": 4
+   },
+   "hits": 22,
+   "sameDrumSameTick": 0,
+   "velocityMin": 72,
+   "velocityMax": 121,
+   "velocitySum": 2115,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Cool On A Breakdown:Outro",
+   "sha256": "6352a1b09813ab9b68e320a9917b2f4287fe4e9999a6d25beebaec97c81fb8b2",
+   "timeSignature": "4/4",
+   "bpm": 87.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 44,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "46": 20
+   },
+   "notesByDrum": {
+    "hihat-open": 20,
+    "kick": 16,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 20,
+    "kick": 16,
+    "snare": 8
+   },
+   "hits": 44,
+   "sameDrumSameTick": 0,
+   "velocityMin": 59,
+   "velocityMax": 114,
+   "velocitySum": 3888,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Cool On An Intro",
+   "sha256": "cb129040a179a403195e4c94beb2b2b26a92e43d280653026a84d9cb5ad1cbe7",
+   "timeSignature": "4/4",
+   "bpm": 87.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 76,
+   "notesByPitch": {
+    "36": 24,
+    "38": 20,
+    "46": 32
+   },
+   "notesByDrum": {
+    "hihat-open": 32,
+    "kick": 24,
+    "snare": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 32,
+    "kick": 24,
+    "snare": 20
+   },
+   "hits": 76,
+   "sameDrumSameTick": 0,
+   "velocityMin": 42,
+   "velocityMax": 118,
+   "velocitySum": 7228,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Driving Chorus",
+   "sha256": "828ae7058b6b759a4fb8007cd8aae2a9625d472955353fb859325e8c5411be6b",
+   "timeSignature": "4/4",
+   "bpm": 80.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 60,
+   "notesByPitch": {
+    "36": 16,
+    "38": 16,
+    "46": 28
+   },
+   "notesByDrum": {
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 16
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 16
+   },
+   "hits": 60,
+   "sameDrumSameTick": 0,
+   "velocityMin": 65,
+   "velocityMax": 127,
+   "velocitySum": 6509,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Halftime Feel",
+   "sha256": "ec98ba53d79959be1342840484383f3d3ff0e98565afbb15f806ed3eb4d33a40",
+   "timeSignature": "4/4",
+   "bpm": 77.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 53,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "46": 28,
+    "57": 1
+   },
+   "notesByDrum": {
+    "crash2": 1,
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash2": 1,
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 8
+   },
+   "hits": 53,
+   "sameDrumSameTick": 0,
+   "velocityMin": 21,
+   "velocityMax": 119,
+   "velocitySum": 4676,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Mixed In Toms",
+   "sha256": "6d3f418e63ff9e4004954119babac9895523f45ff45c93ae1d2177fde4dfa871",
+   "timeSignature": "4/4",
+   "bpm": 87.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 49,
+   "notesByPitch": {
+    "36": 16,
+    "38": 4,
+    "43": 5,
+    "46": 19,
+    "50": 4,
+    "57": 1
+   },
+   "notesByDrum": {
+    "crash2": 1,
+    "hihat-open": 19,
+    "kick": 16,
+    "snare": 4,
+    "tom1": 4,
+    "tom3": 5
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash2": 1,
+    "hihat-open": 19,
+    "kick": 16,
+    "snare": 4,
+    "tom1": 4,
+    "tom3": 5
+   },
+   "hits": 49,
+   "sameDrumSameTick": 0,
+   "velocityMin": 68,
+   "velocityMax": 120,
+   "velocitySum": 4886,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Phil Wickham Style 2",
+   "sha256": "21136ada2415a65d67e0e0af7ea922499bf3ff8b55c45a4d22b3dd6d8ba6ba59",
+   "timeSignature": "4/4",
+   "bpm": 87.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 64,
+   "notesByPitch": {
+    "36": 16,
+    "38": 16,
+    "46": 32
+   },
+   "notesByDrum": {
+    "hihat-open": 32,
+    "kick": 16,
+    "snare": 16
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 32,
+    "kick": 16,
+    "snare": 16
+   },
+   "hits": 64,
+   "sameDrumSameTick": 0,
+   "velocityMin": 40,
+   "velocityMax": 120,
+   "velocitySum": 5324,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Phil Wickham",
+   "sha256": "5b9b8362d0c40b02d02b42d44c8fe1ffd5e3f4a286041d103aab84bf3210d34e",
+   "timeSignature": "4/4",
+   "bpm": 77.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 88,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "46": 62,
+    "57": 2
+   },
+   "notesByDrum": {
+    "crash2": 2,
+    "hihat-open": 62,
+    "kick": 16,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash2": 2,
+    "hihat-open": 62,
+    "kick": 16,
+    "snare": 8
+   },
+   "hits": 88,
+   "sameDrumSameTick": 0,
+   "velocityMin": 77,
+   "velocityMax": 127,
+   "velocitySum": 9085,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Straight Up",
+   "sha256": "5bf81aba4d767c6b88eab0386d73dce333f8be191278b68fd7efc733adfb4ee2",
+   "timeSignature": "4/4",
+   "bpm": 87.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 58,
+   "notesByPitch": {
+    "36": 16,
+    "38": 10,
+    "46": 32
+   },
+   "notesByDrum": {
+    "hihat-open": 32,
+    "kick": 16,
+    "snare": 10
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 32,
+    "kick": 16,
+    "snare": 10
+   },
+   "hits": 58,
+   "sameDrumSameTick": 0,
+   "velocityMin": 37,
+   "velocityMax": 113,
+   "velocitySum": 4937,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Open Hat Grooves",
+   "title": "Very Upbeat",
+   "sha256": "2145c8ce0fc425b88a3c9d7ca38c9d52897ec2a7e0df028b88f6d212cf62f985",
+   "timeSignature": "4/4",
+   "bpm": 75.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 64,
+   "notesByPitch": {
+    "36": 16,
+    "38": 20,
+    "46": 28
+   },
+   "notesByDrum": {
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat-open": 28,
+    "kick": 16,
+    "snare": 20
+   },
+   "hits": 64,
+   "sameDrumSameTick": 0,
+   "velocityMin": 65,
+   "velocityMax": 122,
+   "velocitySum": 6686,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Could Be A Build Too",
+   "sha256": "8298e0109f662a1b8257371c1ef5a087f48fed4b5a79215b1ac099744de8c52d",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 81,
+   "notesByPitch": {
+    "36": 32,
+    "38": 9,
+    "43": 4,
+    "50": 4,
+    "52": 32
+   },
+   "notesByDrum": {
+    "kick": 32,
+    "ride": 32,
+    "snare": 9,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 32,
+    "ride": 32,
+    "snare": 9,
+    "tom1": 4,
+    "tom3": 4
+   },
+   "hits": 81,
+   "sameDrumSameTick": 0,
+   "velocityMin": 45,
+   "velocityMax": 116,
+   "velocitySum": 7228,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Driving Chorus Ride 2",
+   "sha256": "db7c81a688daf18c048a1ccb4aac87c0024ce10327772e83f8e8ee9e5e7f6609",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 64,
+   "notesByPitch": {
+    "36": 14,
+    "38": 16,
+    "49": 3,
+    "52": 28,
+    "57": 3
+   },
+   "notesByDrum": {
+    "crash1": 3,
+    "crash2": 3,
+    "kick": 14,
+    "ride": 28,
+    "snare": 16
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 3,
+    "crash2": 3,
+    "kick": 14,
+    "ride": 28,
+    "snare": 16
+   },
+   "hits": 64,
+   "sameDrumSameTick": 0,
+   "velocityMin": 26,
+   "velocityMax": 118,
+   "velocitySum": 5402,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Driving Chorus Ride 3",
+   "sha256": "3344c3c803f9fd2352f2d9aac0c5c7f9f81cfd660e9f4258fb58c74d39732e1a",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 56,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "52": 32
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "ride": 32,
+    "snare": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "ride": 32,
+    "snare": 8
+   },
+   "hits": 56,
+   "sameDrumSameTick": 0,
+   "velocityMin": 84,
+   "velocityMax": 117,
+   "velocitySum": 5802,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Driving Chorus Ride",
+   "sha256": "df02ee2938071ec6f2122a34bfcc7ee67f997c35b6b60a4e9d35e26a57db739f",
+   "timeSignature": "4/4",
+   "bpm": 78.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 65,
+   "notesByPitch": {
+    "36": 16,
+    "38": 16,
+    "49": 3,
+    "51": 28,
+    "57": 2
+   },
+   "notesByDrum": {
+    "crash1": 3,
+    "crash2": 2,
+    "kick": 16,
+    "ride": 28,
+    "snare": 16
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 3,
+    "crash2": 2,
+    "kick": 16,
+    "ride": 28,
+    "snare": 16
+   },
+   "hits": 65,
+   "sameDrumSameTick": 0,
+   "velocityMin": 65,
+   "velocityMax": 127,
+   "velocitySum": 7054,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Last Chorus",
+   "sha256": "8baf00f0e24e9a936c8c13e280f456da110f1adf5c07ff28c8e1b847dd4ec425",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 76,
+   "notesByPitch": {
+    "36": 32,
+    "38": 14,
+    "52": 30
+   },
+   "notesByDrum": {
+    "kick": 32,
+    "ride": 30,
+    "snare": 14
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 32,
+    "ride": 30,
+    "snare": 14
+   },
+   "hits": 76,
+   "sameDrumSameTick": 0,
+   "velocityMin": 40,
+   "velocityMax": 109,
+   "velocitySum": 6598,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Ride Grooves",
+   "title": "Verse Idea",
+   "sha256": "eaf0057c9a46a9a885c84e6885704fc35c0bd009139823e343f9fe93a5afcfa1",
+   "timeSignature": "4/4",
+   "bpm": 81.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 53,
+   "notesByPitch": {
+    "36": 16,
+    "38": 5,
+    "51": 32
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "ride": 32,
+    "snare": 5
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "ride": 32,
+    "snare": 5
+   },
+   "hits": 53,
+   "sameDrumSameTick": 0,
+   "velocityMin": 16,
+   "velocityMax": 114,
+   "velocitySum": 3944,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "\"Praise\" Feel 2",
+   "sha256": "f44ae35e520d0a05a65f7f3e4e4325faf2905f428b208bb5c6c48e02592f1f95",
+   "timeSignature": "4/4",
+   "bpm": 100.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 40,
+   "notesByPitch": {
+    "36": 16,
+    "38": 3,
+    "43": 12,
+    "50": 8,
+    "52": 1
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "ride": 1,
+    "snare": 3,
+    "tom1": 8,
+    "tom3": 12
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "ride": 1,
+    "snare": 3,
+    "tom1": 8,
+    "tom3": 12
+   },
+   "hits": 40,
+   "sameDrumSameTick": 0,
+   "velocityMin": 87,
+   "velocityMax": 117,
+   "velocitySum": 4110,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "\"Praise\" Feel",
+   "sha256": "d6b24a1f1982febc53b5ba487b294eb452014c6668d2c6f4899bac16b1160c23",
+   "timeSignature": "4/4",
+   "bpm": 100.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 40,
+   "notesByPitch": {
+    "36": 16,
+    "38": 4,
+    "43": 12,
+    "50": 8
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "snare": 4,
+    "tom1": 8,
+    "tom3": 12
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "snare": 4,
+    "tom1": 8,
+    "tom3": 12
+   },
+   "hits": 40,
+   "sameDrumSameTick": 0,
+   "velocityMin": 87,
+   "velocityMax": 117,
+   "velocitySum": 4089,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Lowkey Verse Feel",
+   "sha256": "442b4942435beec3987c0ac2d75702c0454cd45af85eb9d84c3522d1ca8fc039",
+   "timeSignature": "4/4",
+   "bpm": 100.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 22,
+   "notesByPitch": {
+    "36": 8,
+    "43": 6,
+    "50": 8
+   },
+   "notesByDrum": {
+    "kick": 8,
+    "tom1": 8,
+    "tom3": 6
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 8,
+    "tom1": 8,
+    "tom3": 6
+   },
+   "hits": 22,
+   "sameDrumSameTick": 0,
+   "velocityMin": 68,
+   "velocityMax": 108,
+   "velocitySum": 1938,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Modern Toms 2",
+   "sha256": "3de4afa1d8440073cefd9eba1b47acc1947615583b6154de93f73b557ce51f7a",
+   "timeSignature": "4/4",
+   "bpm": 73.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 46,
+   "notesByPitch": {
+    "36": 16,
+    "38": 2,
+    "43": 14,
+    "50": 12,
+    "57": 2
+   },
+   "notesByDrum": {
+    "crash2": 2,
+    "kick": 16,
+    "snare": 2,
+    "tom1": 12,
+    "tom3": 14
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash2": 2,
+    "kick": 16,
+    "snare": 2,
+    "tom1": 12,
+    "tom3": 14
+   },
+   "hits": 46,
+   "sameDrumSameTick": 0,
+   "velocityMin": 64,
+   "velocityMax": 105,
+   "velocitySum": 4235,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Modern Toms",
+   "sha256": "cc6ae99c94d8b3a0225c00420804abccbf0774d90b2cedfeac45fff35f72d779",
+   "timeSignature": "4/4",
+   "bpm": 80.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 44,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "43": 11,
+    "50": 9
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "snare": 8,
+    "tom1": 9,
+    "tom3": 11
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "snare": 8,
+    "tom1": 9,
+    "tom3": 11
+   },
+   "hits": 44,
+   "sameDrumSameTick": 0,
+   "velocityMin": 64,
+   "velocityMax": 115,
+   "velocitySum": 3900,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Tom Foundation",
+   "sha256": "7f3396438c9e45cd43558bebd5648c602a8ca4fddd6d3c78838d20654626e1d1",
+   "timeSignature": "4/4",
+   "bpm": 75.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 63,
+   "notesByPitch": {
+    "36": 16,
+    "38": 8,
+    "42": 1,
+    "43": 35,
+    "48": 2,
+    "49": 1
+   },
+   "notesByDrum": {
+    "crash1": 1,
+    "hihat": 1,
+    "kick": 16,
+    "snare": 8,
+    "tom1": 2,
+    "tom3": 35
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "crash1": 1,
+    "hihat": 1,
+    "kick": 16,
+    "snare": 8,
+    "tom1": 2,
+    "tom3": 35
+   },
+   "hits": 63,
+   "sameDrumSameTick": 0,
+   "velocityMin": 42,
+   "velocityMax": 116,
+   "velocitySum": 5388,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Tom Hits",
+   "sha256": "df0e2ff13be5d58f573903af2ab67d52e9f39aeddb897c8f1492c1cfb8179835",
+   "timeSignature": "4/4",
+   "bpm": 74.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 37,
+   "notesByPitch": {
+    "36": 10,
+    "38": 7,
+    "42": 2,
+    "43": 8,
+    "46": 2,
+    "48": 8
+   },
+   "notesByDrum": {
+    "hihat": 2,
+    "hihat-open": 2,
+    "kick": 10,
+    "snare": 7,
+    "tom1": 8,
+    "tom3": 8
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "hihat": 2,
+    "hihat-open": 2,
+    "kick": 10,
+    "snare": 7,
+    "tom1": 8,
+    "tom3": 8
+   },
+   "hits": 37,
+   "sameDrumSameTick": 0,
+   "velocityMin": 31,
+   "velocityMax": 121,
+   "velocitySum": 3569,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Toms and More Toms",
+   "sha256": "df93cd35f45ba73aaf28e7e9375c8aefe269c3bd56ca4f7844ce00395677e584",
+   "timeSignature": "4/4",
+   "bpm": 75.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 44,
+   "notesByPitch": {
+    "36": 16,
+    "43": 22,
+    "48": 6
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "tom1": 6,
+    "tom3": 22
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 16,
+    "tom1": 6,
+    "tom3": 22
+   },
+   "hits": 44,
+   "sameDrumSameTick": 0,
+   "velocityMin": 77,
+   "velocityMax": 117,
+   "velocitySum": 4614,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Vibey Toms 2",
+   "sha256": "b978dc10ee7d45da5fa826a88c1992bb6ba2a9c26d5775692ec4ab2bd78c5384",
+   "timeSignature": "4/4",
+   "bpm": 74.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 78,
+   "notesByPitch": {
+    "36": 14,
+    "38": 4,
+    "41": 60
+   },
+   "notesByDrum": {
+    "kick": 14,
+    "snare": 4,
+    "tom3": 60
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 0,
+   "hitsByDrum": {
+    "kick": 14,
+    "snare": 4,
+    "tom3": 60
+   },
+   "hits": 78,
+   "sameDrumSameTick": 0,
+   "velocityMin": 39,
+   "velocityMax": 121,
+   "velocitySum": 5815,
+   "midiChannels": [
+    1
+   ]
+  },
+  {
+   "folder": "Tom Grooves",
+   "title": "Vibey Toms",
+   "sha256": "6e2c78737c887fe6b6c30df8dbca5209c3b7634d119150038ad08a6925c4c685",
+   "timeSignature": "4/4",
+   "bpm": 74.0,
+   "tempoChanges": 1,
+   "ppq": 480,
+   "bars": 4,
+   "notes": 64,
+   "notesByPitch": {
+    "36": 16,
+    "38": 16,
+    "41": 20,
+    "48": 12
+   },
+   "notesByDrum": {
+    "kick": 16,
+    "snare": 16,
+    "tom1": 12,
+    "tom3": 20
+   },
+   "unmappedNotes": 0,
+   "samePitchSameTick": 4,
+   "hitsByDrum": {
+    "kick": 16,
+    "snare": 12,
+    "tom1": 12,
+    "tom3": 20
+   },
+   "hits": 60,
+   "sameDrumSameTick": 4,
+   "velocityMin": 26,
+   "velocityMax": 117,
+   "velocitySum": 5867,
+   "midiChannels": [
+    1
+   ]
+  }
+ ]
+}
