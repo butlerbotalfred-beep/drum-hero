@@ -459,6 +459,58 @@
   #resLine .lvres { display: block; }
   #resLine .lvres.won { color: var(--gold); font-weight: 800; font-size: 1.6rem; }
   #resLine .lvres b { color: var(--text); }
+  /* ---------- Players (Who's playing?) and Drum school ---------- */
+  .pchip { cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; }
+  .pchip i { width: 1rem; height: 1rem; border-radius: 50%; background: var(--c, var(--snare)); box-shadow: inset 0 -2px 0 rgba(0,0,0,.35); }
+  #who .body, #kids .body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1rem 2rem; }
+  #whoTiles { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: stretch; max-width: 100%; }
+  .ptile { width: 15rem; min-height: 17rem; border-radius: 1.4rem; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; padding: 1.2rem; cursor: pointer; position: relative; }
+  .ptile b { font-size: 2.2rem; font-weight: 900; letter-spacing: .03em; text-align: center; overflow-wrap: anywhere; line-height: 1.05; }
+  .ptile small { color: var(--muted); font-size: 1.1rem; }
+  .ptile .edit { position: absolute; top: .5rem; right: .6rem; font-size: .95rem; padding: .15rem .6rem; }
+  /* A drum seen from above: shell colour, a white head and a hoop. Used for players, lessons and lesson drums. */
+  .kdrum { --s: 8rem; width: var(--s); height: var(--s); border-radius: 50%; flex: none; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 46% 42%, #fffdf6 0 20%, #efe9dc 48%, #cfc8b8 52%, #e9e4da 54%, #8f8a80 57%, color-mix(in srgb, var(--c) 45%, white) 59%, var(--c) 72%, color-mix(in srgb, var(--c) 50%, black) 100%);
+    box-shadow: inset 0 -.35rem .4rem rgba(0,0,0,.35), 0 .5rem .9rem rgba(0,0,0,.55), 0 0 0 .25rem rgba(0,0,0,.35); }
+  .kdrum.cym { background: radial-gradient(circle at 50% 50%, #5a4a1c 0 7%, #f5d36a 9%, #d9a92c 40%, #f6dd86 55%, #c08e1e 80%, #8a6412 100%); }
+  .kdrum b, .kdrum span { font-size: calc(var(--s) * .42); font-weight: 900; color: #3a2a18; text-shadow: none; line-height: 1; }
+  .kdrum.cym b, .kdrum.cym span { color: #3a2a10; }
+  .ptile.add .kdrum { background: radial-gradient(circle, #ffffff22 0 60%, #ffffff10 61%); box-shadow: inset 0 0 0 .3rem #ffffff55; }
+  .ptile.add .kdrum b { color: var(--text); }
+  #whoForm { display: flex; flex-direction: column; gap: 1rem; align-items: center; background: var(--panel); border-radius: 1.4rem; padding: 2rem 3rem; }
+  #whoForm input[type=text] { font-size: 2rem; padding: .4rem .8rem; width: 18rem; }
+  #whoForm label { font-size: 1.3rem; display: flex; gap: .6rem; align-items: center; }
+  #whoForm input[type=checkbox] { width: 1.6rem; height: 1.6rem; }
+  #whoForm .btnrow { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  #whoForm button { font-size: 1.4rem; padding: .5rem 1.2rem; }
+  /* Drum school: one big row of lessons, the chosen one in the middle. */
+  #kidPath { display: flex; gap: min(1.6rem, 2vw); align-items: center; justify-content: center; width: 100%; }
+  .klesson { flex: none; width: min(13.5rem, 16.5vw); height: min(19rem, 56vh); border-radius: 1.6rem; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.1rem .8rem 1rem; cursor: pointer; position: relative; transition: transform .15s; }
+  .klesson.focus { transform: scale(1.12); z-index: 1; }
+  .klesson .num { position: absolute; top: .55rem; left: .8rem; font-size: 1.5rem; font-weight: 900; color: var(--gold); }
+  .klesson .kdrums { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .klesson .kdrums .kdrum + .kdrum { margin-left: -2.2rem; }
+  .klesson b { font-size: 1.75rem; font-weight: 900; text-align: center; line-height: 1.05; min-height: 3.7rem; display: flex; align-items: center; }
+  .kstars { font-size: 2rem; letter-spacing: .1rem; color: #ffffff30; line-height: 1; }
+  .kstars .on { color: var(--gold); text-shadow: 0 0 .6rem rgba(255, 207, 74, .7); }
+  .klesson.locked { filter: grayscale(.85) brightness(.55); }
+  .klesson.locked::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; text-shadow: none; }
+  .klesson.edge { opacity: .55; }
+  #kidCard { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; background: var(--panel); border-radius: 1.8rem; padding: 2rem 3.5rem; max-width: 92vw; }
+  #kidCard h2 { font-size: 3.4rem; font-weight: 900; margin: 0; text-align: center; line-height: 1.05; }
+  #kidCard p { font-size: 2rem; margin: 0; text-align: center; max-width: 40rem; }
+  #kidCard .kdrums { display: flex; gap: 1.6rem; flex-wrap: wrap; justify-content: center; }
+  #kidCard .kd { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: 1.5rem; font-weight: 800; }
+  #kidCard .big .kstars { font-size: min(6rem, 13vh); letter-spacing: .5rem; line-height: 1; }
+  #kidCard .acts { display: flex; gap: 1.3rem; flex-wrap: wrap; justify-content: center; }
+  #kidCard .act { min-width: 12rem; font-size: 2.2rem; padding: .8rem 1.6rem; text-align: center; border-radius: 1.2rem; background: var(--panel2); cursor: pointer; border-left: .6rem solid var(--c, var(--woodLo)) !important; }
+  #kidCount { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); display: flex; gap: 1.1rem; pointer-events: none; }
+  #kidCount[hidden] { display: none; }
+  #kidCount u { text-decoration: none; font-size: 3.2rem; font-weight: 900; width: 4.6rem; height: 4.6rem; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: rgba(10, 30, 40, .6); box-shadow: inset 0 0 0 .25rem rgba(255,255,255,.25); transition: transform .08s; }
+  #kidCount u.and { font-size: 2.2rem; width: 3.4rem; height: 3.4rem; align-self: center; }
+  #kidCount u.on { background: var(--tealHi, #35b8ba); color: #fff; transform: scale(1.25); box-shadow: 0 0 1.2rem rgba(53, 184, 186, .9), inset 0 0 0 .25rem #fff; }
+  #play.paused #kidCount { display: none; }
 </style>
 </head>
 <body>
@@ -469,6 +521,7 @@
   <div class="top">
     <h1 class="logo"><canvas class="emblem" aria-hidden="true"></canvas>DRUM <span>HERO</span></h1>
     <div class="right">
+      <span class="chip pchip" id="whoChip" title="Change player"></span>
       <span class="chip"><span class="dot" id="dot"></span><span id="kitName"></span></span>
       <button id="connect">Connect kit</button>
       <div class="f gear" id="tSettings" data-go="settings">Settings</div>
@@ -515,6 +568,7 @@
   <div id="sectionTag"></div>
   <div id="laneNames" hidden></div>
   <div id="countNum"></div>
+  <div id="kidCount" hidden></div>
   <button id="quit" title="Pause (Esc or Space)" aria-label="Pause"><i></i><i></i></button>
   <div id="pause" hidden>
     <div id="pauseLine"></div>
@@ -539,6 +593,19 @@
     <div class="acts" id="resActs"></div>
     <div id="resMore" hidden></div>
   </div>
+  <div class="legend"></div>
+</section>
+
+<section id="who" class="screen menu" hidden>
+  <div class="top"><h1 class="logo">WHO'S <span>PLAYING?</span></h1><div class="right"></div></div>
+  <div class="body"><div id="whoTiles"></div><div id="whoForm" hidden></div></div>
+  <div class="legend"></div>
+</section>
+
+<section id="kids" class="screen menu" hidden>
+  <div class="top"><h1 class="logo"><canvas class="emblem" aria-hidden="true"></canvas>DRUM <span>SCHOOL</span></h1>
+    <div class="right"><button id="kidConnect">Connect kit</button><button id="kidVoice"></button><span class="chip pchip" id="kidWho"></span></div></div>
+  <div class="body"><div id="kidPath"></div><div id="kidCard" hidden></div></div>
   <div class="legend"></div>
 </section>
 

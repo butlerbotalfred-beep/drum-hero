@@ -913,3 +913,15 @@ Michael judged the M16 menus "16-bit" and asked for an Xbox 360 era look, menus 
 - Drums: snare and tom notes are lathed round drums (shell, white head, chrome hoops, eight lugs) and their home plates are round with a glowing ring (src/9-hw3d.js hw3Drum, hw3PlateDrum). The kick is unchanged.
 - Rig amendment (M17): stage 2 test 4.8a allows more than one font, as long as every font is inline (data: woff2); the type is now Exo 2 in three weights instead of the one Blockhead font. The logo words are drawn as outline shapes taken from the font by tools/logo_paths.py, so nothing is written on a canvas (4.6).
 - Found by stage 2 phase m7 (six game windows at once): a live CSS blur behind the menus was redone each time the crowd moved and took enough processor from another window's song for the robot to miss notes. The menus now show a blurred copy of the barn made once (#barnBlur); the Results stars stop redrawing once they land.
+
+## Players and Drum school (2026-11-29)
+
+`src/12-kids.js` adds two screens: **Who's playing?** (`who`) and **Drum school** (`kids`). Each player keeps their own
+My songs, run log, prefs (levels, high scores, settings) and setlist; the first player (`main`) keeps the original
+storage keys, so progress from before players existed stays where it was. Kit mapping, worship pack and song audio are
+shared. A normal start with two or more players opens Who's playing?; a test browser (`navigator.webdriver`) starts on
+Home as before, so the older checks are unchanged. Stage 1 check 1.1 counts the six arcade screens without these two.
+
+`node rig/check-kids.js` (about 2 minutes): old progress becomes the first player's untouched, kit settings carried to
+new players, switching players, Drum school locking, forgiving timing (150 ms late still 3 stars), counting shown,
+crowd never boos, the short pause menu, adding/removing a player, and the lesson row fitting at 1024x640 and 1920x1080.

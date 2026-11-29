@@ -339,11 +339,11 @@ function skinJudge(g, f) {
   if (g.calib) return;
   const step = { perfect: 0.045, good: 0.03, ok: -0.012, miss: -0.085 }[f.grade] || 0;
   if (f.grade === 'miss' && SK.mood > 0.6) SK.mood = 0.6;   // a cheering crowd turns quickly: about four misses in a row and it boos
-  SK.mood = Math.max(0, Math.min(1, SK.mood + step));
+  SK.mood = Math.max(g.chart && g.chart.kid ? 0.5 : 0, Math.min(1, SK.mood + step));   // a young player's crowd only ever cheers him on
   const st = g.streak >= 16 || SK.mood > (SK.state === 'cheer' ? 0.6 : 0.68) ? 'cheer' : SK.mood < (SK.state === 'boo' ? 0.4 : 0.32) ? 'boo' : 'idle';
   skSetState(st);
   // The judgement word: Perfect!, Good, Early or Late, Miss.
-  const el = $('judge'), word = f.grade === 'perfect' ? 'Perfect!' : f.grade === 'good' ? 'Good' : f.grade === 'ok' ? (f.off < 0 ? 'Early' : 'Late') : 'Miss';
+  const el = $('judge'), word = f.grade === 'perfect' ? 'Perfect!' : f.grade === 'good' ? 'Good' : f.grade === 'ok' ? (f.off < 0 ? 'Early' : 'Late') : g.chart && g.chart.kid ? 'Oops' : 'Miss';
   const cls = f.grade === 'ok' ? (f.off < 0 ? 'early' : 'late') : f.grade;
   if (el.textContent !== word) el.textContent = word;
   el.className = cls; void el.offsetWidth; el.classList.add('pop');

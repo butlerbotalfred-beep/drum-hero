@@ -4,7 +4,7 @@ import glob, hashlib, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 shell = open(os.path.join(here, 'src', 'shell.html'), encoding='utf-8').read()
 # The parts are named here, in order, so a stray file in src/ is never built in by accident.
-PARTS = ['1-core.js', '2-charts.js', '3-game.js', '4-midi.js', '5-screens.js', '6-settings.js', '7-kit.js', '8-skin.js', '9-hw3d.js', '10-crowd3d.js', '11-barnhd.js']
+PARTS = ['1-core.js', '2-charts.js', '3-game.js', '4-midi.js', '5-screens.js', '6-settings.js', '7-kit.js', '8-skin.js', '9-hw3d.js', '10-crowd3d.js', '11-barnhd.js', '12-kids.js']
 found = sorted(os.path.basename(f) for f in glob.glob(os.path.join(here, 'src', '*.js')))
 assert found == sorted(PARTS), 'src/ holds %s but build.py expects %s' % (found, PARTS)
 js = '\n'.join(open(os.path.join(here, 'src', f), encoding='utf-8').read() for f in PARTS)

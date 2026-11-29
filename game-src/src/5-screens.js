@@ -14,7 +14,7 @@ const wrap = (i, d, n) => n ? ((i + d) % n + n) % n : 0;
 
 function go(name, params) {
   // Leaving a song: pads are ignored for a moment, so a last stroke or a ringing cymbal cannot press a button.
-  if (screen === 'play' && name !== 'play') { if (game) stopGame(false); padLockUntil = performance.now() + (name === 'results' ? 1000 : 500); }
+  if (screen === 'play' && name !== 'play') { if (game) stopGame(false); padLockUntil = performance.now() + (name === 'results' || name === 'kids' ? 1000 : 500); }
   stopPreview();
   if (capturePad) endCapture();
   if (learning.length) stopLearn();
