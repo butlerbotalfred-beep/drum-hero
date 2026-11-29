@@ -386,6 +386,17 @@ const baseBpm = () => clampBpm(cur, cur.bpm);
 const stepBpm = pct => clampBpm(cur, cur.bpm * pct / 100);
 const isPerform = () => rd.mode === 'perform';
 const isBuild = () => rd.mode === 'build' && cur && !isFill(cur) && !rd.warm;
+// Build-up: the section choice follows the level about to be played, so a lesson's spoken intro (which plays before
+// bar 1) is not shown again before a level that starts later in the song.
+function buildPrep(c, i) { const st = buildSteps(c), s = st[Math.max(0, Math.min(st.length - 1, i))]; rd.section = s.from > 0 && c.sections.length > 1 ? Math.max(0, sectionAt(c, s.from)) : 'all'; }
+// The row of levels on Ready: each level's label, its wins, and whether it is open; the one chosen is marked.
+function levelStrip(c) {
+  const { st, r } = buildRec(c), at = buildAt(c), top = buildTop(st, r);
+  return '<div id="rdLevels">' + st.map((s, i) => {
+    const w = r.w[i] || 0, cls = (w >= BUILD_WINS ? ' done' : '') + (i > top ? ' shut' : '') + (i === at ? ' on' : '') + (s.hi - s.lo > 1 || s.whole ? ' join' : '');
+    return `<span class="lv${cls}" data-i="${i}" title="Level ${i + 1}: ${esc(s.name)}"><b>${esc(s.label === 'Whole song' ? 'All' : s.label)}</b><i>${i > top ? '🔒' : winDots(w)}</i></span>`;
+  }).join('') + '</div>';
+}
 // The percentage shown beside a tempo. A whole-BPM step reads as its own step (68 BPM of 75 is the 90% step), so the
 // five steps always read 60, 70, 80, 90 and 100%; anything between reads as the nearest whole percent.
 // The floor and the ceiling read as 40% and 130% in the same way, and so does 85%, the tempo Results offers for
@@ -395,6 +406,7 @@ const pctOf = bpm => { const step = [100, 90, 80, 70, 60, 85, 40, 130].find(p =>
 function changeChoice(row, d, fine) {
   if (row === 'mode') { const m = ['practice', 'build', 'perform']; rd.mode = m[wrap(Math.max(0, m.indexOf(rd.mode)), d || 1, 3)]; }
   else if (isPerform()) return;
+  else if (row === 'section' && isBuild()) { const { st, r } = buildRec(cur), top = buildTop(st, r); r.at = wrap(buildAt(cur), d, top + 1); savePrefs(); }
   else if (row === 'section') {
     const vals = cur.sections.length > 1 ? ['all', ...cur.sections.map((s, i) => i)] : ['all'];
     rd.section = vals[wrap(vals.indexOf(rd.section), d, vals.length)];
@@ -418,14 +430,17 @@ screenApi.ready = {
       + (readyCtx.set ? (() => { const r = readiness(c.id), v = r ? Math.max(0, Math.min(100, r.pct)) : 0; return `<span class="rmeter" id="rdMeter" data-pct="${r ? r.pct : 0}" title="Readiness ${r ? r.pct : 0}%"><i style="width:${v}%"></i></span>`; })() : '')
       + (rd.warm && readyCtx.warm ? `<span id="rdWarm">Warm-up ${readyCtx.wi + 1} of ${readyCtx.warm.length}</span>` + (rd.warmBars ? `<span id="rdWarmBars">First ${rd.warmBars} ${rd.warmBars === 1 ? 'bar' : 'bars'}</span>` : '') : '');
     const secName = perf || rd.section === 'all' ? 'Whole song' : clipWords(c.sections[rd.section].name, 4);
+    const lv = isBuild() ? (() => { const { st, r } = buildRec(c), i = buildAt(c), s = st[i]; return { i, n: st.length, s, w: r.w[i] || 0, hi: r.hi[i] || 0 }; })() : null;
+    if (lv) $('rdFacts').innerHTML += levelStrip(c) + `<span id="rdHigh">Level ${lv.i + 1} high score <b>${lv.hi ? lv.hi.toLocaleString() : '–'}</b></span>`;
     const bpm = perf ? baseBpm() : rd.bpm;
-    const val = { section: esc(secName), tempo: `${bpm} BPM · ${pctOf(bpm)}%`, loop: perf || rd.loop === 1 ? 'Off' : rd.loop + ' times', mode: perf ? 'Perform' : isBuild() ? (() => { const n = buildSteps(c).length, i = Math.min(n - 1, (prefs.buildBy || {})[c.id] || 0); return `Build-up · ${i + 1}/${n}`; })() : 'Practice' };
-    const label = { section: 'Section', tempo: 'Tempo', loop: 'Loop', mode: 'Mode' };
+    const val = { section: esc(secName), tempo: `${bpm} BPM · ${pctOf(bpm)}%`, loop: perf || rd.loop === 1 ? 'Off' : rd.loop + ' times', mode: perf ? 'Perform' : lv ? 'Build-up' : 'Practice' };
+    if (lv) { val.section = `${lv.i + 1}/${lv.n} · ${esc(lv.s.label === 'Whole song' ? 'Whole song' : lv.s.label + (lv.s.hi - lv.s.lo > 1 ? ' together' : ' · ' + lv.s.name))} <small class="dots">${winDots(lv.w)}</small>`; val.loop = 'Until beaten'; }
+    const label = { section: lv ? 'Level' : 'Section', tempo: 'Tempo', loop: 'Loop', mode: 'Mode' };
     const box = $('rdOpts'); box.innerHTML = '';
     RD_ROWS.forEach((row, i) => {
       const d = document.createElement('div');
       const adj = rdUi.adj && rdUi.i === i;
-      d.className = 'f opt' + (row === 'play' ? ' go' : '') + (rdUi.i === i ? ' focus' : '') + (adj ? ' adj' : '') + (perf && i > 0 && i < 4 || isBuild() && (row === 'section' || row === 'loop') ? ' off' : '');
+      d.className = 'f opt' + (row === 'play' ? ' go' : '') + (rdUi.i === i ? ' focus' : '') + (adj ? ' adj' : '') + (perf && i > 0 && i < 4 || isBuild() && row === 'loop' ? ' off' : '');
       d.dataset.row = row;
       if (row === 'play') d.textContent = 'Play';
       else {
@@ -452,9 +467,7 @@ screenApi.ready = {
     else if (a === 'select') {
       if (row === 'play') {
         rememberReady();
-        // Build-up: the section choice follows the step about to be played, so a lesson's spoken intro (which plays
-        // before bar 1) is not shown again before a step that starts later in the song.
-        if (isBuild()) { const st = buildSteps(cur), f = st[Math.min(st.length - 1, (prefs.buildBy || {})[cur.id] || 0)][0]; rd.section = f > 0 && cur.sections.length > 1 ? Math.max(0, sectionAt(cur, f)) : 'all'; }
+        if (isBuild()) buildPrep(cur, buildAt(cur));
         return go('play');
       }
       if (row === 'mode') changeChoice('mode', 1);
@@ -482,7 +495,7 @@ screenApi.ready = {
 // quits the song, so Back still leads home from everywhere; Space or Resume carries on.
 let playCalib = false;
 screenApi.play = {
-  enter(p) { playCalib = !!p.calib; if (p.calib) startGame({ chart: CALIB, calib: true }); else if (!p.listen && isBuild()) buildGo(cur, (prefs.buildBy || {})[cur.id] || 0, rd.bpm); else startGame({ listen: !!p.listen }); },
+  enter(p) { playCalib = !!p.calib; if (p.calib) startGame({ chart: CALIB, calib: true }); else if (!p.listen && isBuild()) buildGo(cur, buildAt(cur), rd.bpm); else startGame({ listen: !!p.listen }); },
   nav(a) {
     const g = game;
     if (!g) return;
@@ -577,6 +590,15 @@ screenApi.results = {
       if (r.fix) acts.push(['Practice', () => practiceSection(r.fix.sec)]);
       return acts;
     }
+    // A build-up level: once cleared, the next level comes first; Retry plays this level again.
+    const L = r.level;
+    if (L) {
+      const playLv = i => { rd.mode = 'build'; const { r: rec } = buildRec(cur); rec.at = i; savePrefs(); buildPrep(cur, i); go('play'); };
+      const acts = [];
+      if (L.next != null) acts.push(['Next level', () => playLv(L.next)]);
+      acts.push(['Retry', () => playLv(L.i)], ['Levels', () => go('ready', { keep: true })], ['Library', () => go('library', { focusChart: cur.id })]);
+      return acts;
+    }
     const acts = [['Retry', () => go('play')], ['Next', () => openReady(nextChartId(), readyCtx)], ['Library', () => go('library', { focusChart: cur.id })]];
     // A section under 80%: one more action opens Ready on that section, looping, at 85% of the song's tempo.
     if (r.fix) acts.push(['Practice', () => practiceSection(r.fix.sec)]);
@@ -590,8 +612,11 @@ screenApi.results = {
     $('resPasses').innerHTML = r.calib ? '' : (r.passes || []).map((n, i) => starRow(n, 'Pass ' + (i + 1))).join('');
     $('resPasses').classList.toggle('many', !r.calib && (r.passes || []).length > 8);
     $('resScore').textContent = r.calib ? '' : r.score.toLocaleString();
-    $('resLine').textContent = r.calib ? r.msg : '';
-    $('resLine').hidden = !r.calib;
+    const L = !r.calib && r.level;
+    $('resLine').innerHTML = r.calib ? esc(r.msg) : L ? `<span class="lvres${L.cleared ? ' won' : ''}">Level ${L.i + 1}/${L.n} · ${esc(L.label === 'Whole song' ? 'Whole song' : L.label + (L.name === 'Together' ? ' together' : ' · ' + clipWords(L.name, 3)))}</span>`
+      + `<span class="lvres">${L.cleared ? (L.last ? 'Song cleared!' : 'Cleared! Level ' + (L.i + 2) + ' is open') : `Beaten ${Math.min(L.w, BUILD_WINS)} of ${BUILD_WINS}`} <b class="dots">${winDots(L.w)}</b></span>`
+      + `<span class="lvres">${L.newHigh ? 'New high score ' : 'High score '}<b>${L.hi.toLocaleString()}</b></span>` : '';
+    $('resLine').hidden = !r.calib && !L;
     $('resHint').textContent = r.calib ? '' : r.problem || '';
     $('resHint').hidden = r.calib || !r.problem;
     $('resTally').innerHTML = r.calib ? '' : [['Accuracy', r.pct + '%'], ...(r.dynOn ? [['Volume', r.dyn + '%']] : []), ['Streak', r.best]].map(x => `<div><b>${x[1]}</b>${x[0]}</div>`).join('');
@@ -609,6 +634,7 @@ screenApi.results = {
     for (const id of ['resStars', 'resPasses', 'resScore', 'resTally']) $(id).hidden = showMore || !!r.calib;
     if (showMore) $('resBest').hidden = true;
     if (showMore) $('resHint').hidden = true;
+    if (showMore) $('resLine').hidden = true;
     if (showMore) {
       const tim = avg => avg === null ? '' : avg < -15 ? `<span class="tag rush">rushing ${-avg} ms</span>` : avg > 15 ? `<span class="tag drag">dragging ${avg} ms</span>` : '<span class="tag">on time</span>';
       // Volume per drum: how many hits were too soft or too loud, and the player's average hit against the song's.

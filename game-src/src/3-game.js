@@ -187,8 +187,9 @@ function muteRun(g) {
 // in for one bar; what was played in that bar is taken back, so it is played and scored once.
 // Faster and Loop were added with quick loops (below). In a quick loop, Loop reads "Loop off".
 const PAUSE_ACTS = ['Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', 'Quit'];
-// "Next part" is offered only in a build-up run.
-function pauseList(g) { PAUSE_ACTS.length = 0; PAUSE_ACTS.push('Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', ...(g.conf.build ? ['Next'] : []), 'Quit'); if (g.menu >= PAUSE_ACTS.length) g.menu = 0; }
+// "Next level" is offered only in a build-up level, and only once the next level is open.
+const nextOpen = g => { const b = g.conf.build; if (!b || b.i + 1 >= b.n) return false; const { r } = buildRec(g.chart); return buildOpen(r, b.i + 1); };
+function pauseList(g) { PAUSE_ACTS.length = 0; PAUSE_ACTS.push('Resume', 'Restart', 'Slower', 'Faster', 'Loop', 'Ramp', 'Click', ...(nextOpen(g) ? ['Next'] : []), 'Quit'); if (g.menu >= PAUSE_ACTS.length) g.menu = 0; }
 // The tempo being played (or, paused, where the song stopped). In a ramp it differs from pass to pass.
 function curTempo(g) {
   if (!g.ramp) return g.curBpm || g.bpm;
@@ -220,7 +221,7 @@ function clickVolDraw() {
 }
 const clickDiv = () => [1, 2, 3, 4].includes(prefs.clickDiv) ? prefs.clickDiv : 1;
 const pauseWord = (g, name) => name === 'Loop' && lpSame(g) ? 'Loop off' : name === 'Click' ? (prefs.click ? 'Click ×' + clickDiv() : 'Click off')
-  : name === 'Ramp' ? (prefs.ramp ? 'Ramp on' : 'Ramp off') : name === 'Next' ? 'Next part' : name;
+  : name === 'Ramp' ? (prefs.ramp ? 'Ramp on' : 'Ramp off') : name === 'Next' ? 'Next level' : name;
 function pauseGame(why) {
   const g = game;
   if (!g || g.paused) return;
@@ -368,7 +369,7 @@ function loopTag(g, songT) {
   const pct = b => Math.round(b / g.chart.bpm * 100) + '%';
   const now = chartPos(g, Math.max(0, songT)).rate * g.chart.bpm, to = g.tempoTo;
   const tempo = pct(now) + (to && Math.abs(to - now) > 0.01 ? ' › ' + pct(to) : '');
-  const bd = g.conf.build ? `${g.conf.build.i + 1}/${g.conf.build.n} · ` : '';
+  const bd = g.conf.build ? (b => `Level ${b.i + 1}/${b.n} ${b.label} ${winDots(Math.min(BUILD_WINS, b.w0 < BUILD_WINS ? b.w0 + b.wins : b.wins))} · `)(g.conf.build) : '';
   if (g.conf.quick) return `${bd}⟲ ${g.from + 1}–${g.to} · ${tempo}`;
   if (bd) return bd + tempo;
   if (g.markA != null) return `⟲ ${g.markA + 1}– · ${tempo}`;
@@ -419,38 +420,89 @@ function tempoDraw(g) {
   const end = () => { drag = false; }; tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
 }
 
-// ---------- Build-up: beat each part, then parts joined, then the whole song ----------
-// The song's sections are the parts (a song without sections is cut into four-bar parts). The steps go: part 1,
-// part 2, parts 1-2, part 3, part 4, parts 3-4, parts 1-4, ... and last the whole song. Each step loops until one
-// time round scores BUILD_BEAT or better (with Ramp on, only once the ramp has reached its top tempo), then the next
-// step counts in. The step reached is remembered for each song (prefs.buildBy).
-const BUILD_BEAT = 90;
-function buildSteps(c) {
+// ---------- Build-up: levels ----------
+// The song's sections are the parts (a song without sections is cut into four-bar parts; a part of under two bars or
+// fewer than four notes joins the next). Each level is one part, or a group of parts played together, and the levels
+// always go: learn two parts, then play those two together; learn two more, then play them together; and so on. With
+// an odd number of parts the first group is three (A, B, C, then A+B+C). Last comes the whole song, unless the last
+// group already was the whole song.
+// A level loops until it has been beaten BUILD_WINS times: one time round at BUILD_BEAT% or better (with Ramp on,
+// only once the ramp has reached the song's own tempo) is one win. Wins count across runs and are kept for each song,
+// with each level's high score (the best single time round, in points). A level opens only once the one before is
+// beaten three times. The third win ends the run on Results, which offers the next level.
+const BUILD_BEAT = 90, BUILD_WINS = 3;
+function buildParts(c) {
   let cuts = c.sections.length > 1 ? c.sections.map(s => s.bar).filter((b, i, a) => b > 0 && b < c.bars && a.indexOf(b) === i) : [];
   if (!cuts.length) for (let b = 4; b < c.bars; b += 4) cuts.push(b);
   cuts = [0, ...cuts.sort((a, b) => a - b), c.bars];
-  // A part needs something to play: one of under two bars, or with fewer than four notes (a count, a rest), joins the part after it (the last one, the part before).
   const count = (a, b) => c.notes.filter(n => !n.grace && n.p >= a * c.pulses - 1e-6 && n.p < b * c.pulses - 1e-6).length;
   const thin = (a, b) => b - a < 2 || count(a, b) < 4;
   for (let i = 0; i < cuts.length - 1 && cuts.length > 2;) { if (thin(cuts[i], cuts[i + 1])) cuts.splice(i + 1 < cuts.length - 1 ? i + 1 : i, 1); else i++; }
-  const out = [], rec = (lo, hi) => { if (hi - lo > 1) { const mid = lo + Math.ceil((hi - lo) / 2); rec(lo, mid); rec(mid, hi); } out.push([cuts[lo], cuts[hi]]); };
-  rec(0, cuts.length - 1);
+  return cuts;
+}
+const partLetter = i => i < 26 ? String.fromCharCode(65 + i) : 'P' + (i + 1);
+// The levels of a song: { from, to (bars), lo, hi (parts lo..hi-1), whole, label, name }.
+function buildSteps(c) {
+  const cuts = buildParts(c), n = cuts.length - 1, out = [];
+  const secName = bar => c.sections.length > 1 ? clipWords(c.sections[Math.max(0, sectionAt(c, bar))].name, 3) : `Bars ${bar + 1}–`;
+  const add = (lo, hi) => {
+    const from = cuts[lo], to = cuts[hi], whole = from === 0 && to === c.bars;
+    const label = whole && hi - lo > 1 && (lo > 0 || hi < n || out.length) ? 'Whole song' : hi - lo === 1 ? partLetter(lo) : Array.from({ length: hi - lo }, (_, k) => partLetter(lo + k)).join('+');
+    const name = hi - lo === 1 ? (c.sections.length > 1 ? secName(from) : `Bars ${from + 1}–${to}`) : whole ? 'Whole song' : 'Together';
+    out.push({ from, to, lo, hi, whole, label, name });
+  };
+  let lo = 0;
+  const first = n % 2 && n >= 3 ? 3 : Math.min(2, n);
+  for (let size = first; lo < n; size = Math.min(2, n - lo)) {
+    for (let k = 0; k < size; k++) add(lo + k, lo + k + 1);
+    if (size > 1) add(lo, lo + size);
+    lo += size;
+  }
+  if (!out[out.length - 1].whole) add(0, n);
   return out;
 }
-function buildGo(chart, i, bpm) {
-  const steps = buildSteps(chart), n = steps.length; i = Math.max(0, Math.min(n - 1, i | 0));
-  if (!prefs.buildBy) prefs.buildBy = {};
-  prefs.buildBy[chart.id] = i; savePrefs();
-  const [from, to] = steps[i], base = { from: 0, to: chart.bars, reps: 1, bpm, mode: 'practice', rangeName: 'all' }, build = { i, n };
-  if (i === n - 1) return startGame({ again: Object.assign({}, base, { build }) });
-  const r = buildRun(chart, { from, to, repeats: 1, bpm }), reps = quickReps(chart, bpm, Math.max(1, r.end));
-  startGame({ again: { from, to, reps, bpm, mode: 'practice', rangeName: 'Loop', quick: true, base, build } });
+// What is kept for a song's levels. A chart edited so that its levels change starts its levels again.
+function buildRec(c) {
+  const st = buildSteps(c), sig = st.map(s => s.from + '-' + s.to).join(',');
+  if (!prefs.lvBy) prefs.lvBy = {};
+  let r = prefs.lvBy[c.id];
+  if (!r || r.sig !== sig) r = prefs.lvBy[c.id] = { sig, w: st.map(() => 0), hi: st.map(() => 0), hp: st.map(() => 0), at: 0 };
+  return { st, r };
 }
+const buildOpen = (r, i) => i === 0 || (r.w[i - 1] || 0) >= BUILD_WINS;
+// The last level that is open: every level up to it is open too.
+const buildTop = (st, r) => { let i = 0; while (i + 1 < st.length && buildOpen(r, i + 1)) i++; return i; };
+const buildAt = c => { const { st, r } = buildRec(c); return Math.max(0, Math.min(buildTop(st, r), r.at | 0)); };
+const winDots = w => '●'.repeat(Math.min(BUILD_WINS, w)) + '○'.repeat(Math.max(0, BUILD_WINS - w));
+function buildGo(chart, i, bpm) {
+  const { st, r } = buildRec(chart), n = st.length;
+  i = Math.max(0, Math.min(buildTop(st, r), i | 0));
+  r.at = i; savePrefs();
+  const s = st[i], base = { from: 0, to: chart.bars, reps: 1, bpm, mode: 'practice', rangeName: 'all' };
+  const build = { i, n, label: s.label, name: s.name, w0: r.w[i] || 0, wins: 0 };
+  const run = buildRun(chart, { from: s.from, to: s.to, repeats: 1, bpm }), reps = quickReps(chart, bpm, Math.max(1, run.end));
+  startGame({ again: { from: s.from, to: s.to, reps, bpm, mode: 'practice', rangeName: 'Level ' + (i + 1), quick: true, base, build } });
+}
+// Score of one time round of a loop: the points its notes earned.
+const passPoints = (g, r) => g.notes.reduce((a, n) => a + (n.rep === r && n.pts ? n.pts : 0), 0);
 function buildBeaten(g, r) {
   if (!g.conf.build || !g.conf.quick) return false;
-  if (g.notes.some(n => n.rep === r && !n.grace) && passStats(g)[r] < BUILD_BEAT) return false;
+  if (!g.notes.some(n => n.rep === r && !n.grace) || passStats(g)[r] < BUILD_BEAT) return false;
   const own = clampBpm(g.chart, g.chart.bpm);
   return !g.ramp || g.bpm >= own - 0.01 || chartPos(g, g.passT[r] + 1).rate * g.chart.bpm >= own - 0.05;
+}
+// A time round of a level is settled: its score may be a new high score, and a win counts. Returns true when the
+// level is cleared by this run (its third win, or for a level already cleared, three more wins), so the run ends.
+function buildPass(g, r) {
+  const b = g.conf.build; if (!b || !g.conf.quick || !g.notes.some(n => n.rep === r && !n.grace)) return false;
+  const { st, r: rec } = buildRec(g.chart); if (!st[b.i] || st[b.i].from !== g.from || st[b.i].to !== g.to) return false;
+  const pts = passPoints(g, r), pct = passStats(g)[r];
+  if (pts > (rec.hi[b.i] || 0)) { rec.hi[b.i] = pts; b.newHigh = pts; }
+  if (pct > (rec.hp[b.i] || 0)) rec.hp[b.i] = pct;
+  b.bestPass = Math.max(b.bestPass || 0, pts);
+  if (buildBeaten(g, r)) { rec.w[b.i] = (rec.w[b.i] || 0) + 1; b.wins++; g.dirty = true; }
+  savePrefs();
+  return b.wins > 0 && (b.w0 < BUILD_WINS ? b.w0 + b.wins >= BUILD_WINS : b.wins >= BUILD_WINS);
 }
 
 // ---------- Loop sliders (pause screen) ----------
@@ -523,7 +575,7 @@ function pauseAct(i) {
   if (name === 'Resume') return resumeGame();
   if (name === 'Quit') return go(g.calib ? 'settings' : 'ready', { keep: true });
   if (name === 'Ramp') { prefs.ramp = !prefs.ramp; savePrefs(); return showPause(true); }
-  if (name === 'Next') return buildGo(g.chart, g.conf.build.i + 1 >= g.conf.build.n ? 0 : g.conf.build.i + 1, g.conf.bpm);
+  if (name === 'Next') { if (!nextOpen(g)) return; buildPrep(cur, g.conf.build.i + 1); return buildGo(g.chart, g.conf.build.i + 1, g.conf.bpm); }
   // Click goes round: off, on the beat (×1), then each beat split in 2, 3 or 4.
   if (name === 'Click') {
     if (!prefs.click) { prefs.click = true; prefs.clickDiv = 1; } else if (clickDiv() < 4) prefs.clickDiv = clickDiv() + 1; else prefs.click = false;
@@ -1370,7 +1422,11 @@ function frame(ts) {
     if (lastT === -Infinity) lastT = endT;
     if (songT < endT || open && songT < lastT + WIN.ok + g.lat + 10) break;
     g.passDone[r] = true; g.dirty = true;
-    if (buildBeaten(g, r)) { buildGo(g.chart, g.conf.build.i + 1, g.conf.bpm); return; }
+    if (buildPass(g, r)) {
+      // Cleared: the run ends here, and Results shows only the times round that were played.
+      g.conf.build.cleared = true; g.notes = g.notes.filter(n => n.rep <= r); g.reps = r + 1; g.passT = g.passT.slice(0, r + 1); g.end = Math.min(g.end, songT);
+      stopGame(true); return;
+    }
     if (g.ladder && r + 1 < g.reps) {
       // The raise was already written in at the repeat while it was still within reach (below). Here the pass is
       // settled: if the last notes decided otherwise, the rest of the run is put right from this moment, and the
@@ -1419,8 +1475,6 @@ function frame(ts) {
   if (g.listen && songT >= g.end) { startGame({ again: g.conf }); return; }
   if (g.conf.quick && songT >= g.end) { quickLoop(g, g.from, g.to, curTempo(g)); return; }
   if (songT > g.end + 1200) {
-    // The last step of a build-up is the whole song: beaten, the build-up starts over next time.
-    if (g.conf.build && !g.conf.quick && passStats(g)[0] >= BUILD_BEAT) { delete prefs.buildBy[g.chart.id]; savePrefs(); }
     stopGame(true); return; }
   requestAnimationFrame(frame);
 }
@@ -1526,7 +1580,10 @@ function finishRun(g) {
   const low = secs.slice().sort((a, b) => a.raw - b.raw)[0], fix = low && low.raw < 80 ? { sec: low.i, name: low.name } : null;
   // New best: better than every earlier logged run of this song over the same range.
   const prior = runLog.filter(x => x.id === g.chart.id && x.range === g.rangeName), newBest = sum.eff > 0 && prior.every(x => sum.eff > x.eff);
-  lastResult = { passes: g.reps > 1 ? passStarList(g) : [], fix, newBest, chart: g.chart, title: g.chart.title, range: g.rangeName, bpm: g.bpm, mode: g.mode, dynOn, stars, score: g.score, pct: sum.pct, dyn: sum.dyn, eff: sum.eff, best: g.best,
+  // A build-up level: its wins, its high score, and whether this run cleared it (and so opened the next).
+  const lv = g.conf.build && g.conf.quick ? (b => { const { st, r } = buildRec(g.chart); return { i: b.i, n: st.length, label: b.label, name: b.name, w: r.w[b.i] || 0, wins: b.wins, hi: r.hi[b.i] || 0, newHigh: !!b.newHigh, best: b.bestPass || 0,
+    cleared: !!b.cleared, next: b.i + 1 < st.length && buildOpen(r, b.i + 1) ? b.i + 1 : null, last: b.i + 1 >= st.length }; })(g.conf.build) : null;
+  lastResult = { level: lv, passes: g.reps > 1 ? passStarList(g) : [], fix, newBest, chart: g.chart, title: g.chart.title, range: g.rangeName, bpm: g.bpm, mode: g.mode, dynOn, stars, score: g.score, pct: sum.pct, dyn: sum.dyn, eff: sum.eff, best: g.best,
     perfect: count('perfect'), good: count('good'), ok: count('ok'), miss: count('miss'), notes, drums, secs, problem, weakest: weakest && weakest.eff < 90 ? weakest.name : null };
   runLog.push({ id: g.chart.id, title: g.chart.title, d: Date.now(), bpm: g.bpm, native: Math.round(g.chart.bpm), pct: sum.pct, dyn: dynOn ? sum.dyn : null, eff: sum.eff,
     stars, off: avgOff, whole: g.whole, range: g.rangeName, dur: Math.round(g.end / 1000), secs: secs.map(s => ({ name: s.name, eff: s.eff, i: s.i })) });

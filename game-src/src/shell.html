@@ -441,6 +441,24 @@
   #judge.good { background: linear-gradient(180deg, rgba(8, 56, 60, .88), rgba(4, 28, 32, .88)); box-shadow: 0 0 0 2px #4ae0c8, 0 0 1rem rgba(74, 224, 200, .5); }
   #judge.early, #judge.late { background: linear-gradient(180deg, rgba(80, 40, 6, .88), rgba(40, 18, 2, .88)); box-shadow: 0 0 0 2px #ffa53a, 0 0 1rem rgba(255, 165, 58, .5); }
   #judge.miss { background: linear-gradient(180deg, rgba(80, 8, 8, .88), rgba(36, 2, 2, .88)); box-shadow: 0 0 0 2px #ff4a3b, 0 0 1rem rgba(255, 59, 59, .5); }
+  /* Build-up levels: a row of plaques on Ready (gold once beaten three times, teal ring on the level chosen, dim and
+     locked until the level before is beaten), and the level lines on Results. */
+  #rdLevels { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+  #rdLevels .lv { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.2rem; padding: .2rem .5rem .15rem; border-radius: var(--r);
+    background: linear-gradient(180deg, var(--woodHi), var(--wood2)); border: var(--px) solid var(--woodLo); box-shadow: 0 .15rem .3rem rgba(0, 0, 0, .45); line-height: 1.05; }
+  #rdLevels .lv b { font-size: 1.05rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+  #rdLevels .lv i { font-style: normal; font-size: .7rem; letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+  #rdLevels .lv.join { background: linear-gradient(180deg, #2a6f72, #174c4f); }
+  #rdLevels .lv.done { background: linear-gradient(180deg, #fff3b8, #ffcf4a 45%, #c27f0e); border-color: #6b4310; }
+  #rdLevels .lv.done b, #rdLevels .lv.done i { color: #2a1605; text-shadow: none; }
+  #rdLevels .lv.shut { opacity: .45; }
+  #rdLevels .lv.on { outline: .2rem solid var(--tealHi); outline-offset: .1rem; }
+  #rdHigh { flex-basis: 100%; font-size: 1.15rem; }
+  #rdHigh b { color: var(--gold); }
+  .opt .dots, #resLine .dots { font-size: .8em; letter-spacing: .1em; color: var(--gold); }
+  #resLine .lvres { display: block; }
+  #resLine .lvres.won { color: var(--gold); font-weight: 800; font-size: 1.6rem; }
+  #resLine .lvres b { color: var(--text); }
 </style>
 </head>
 <body>
