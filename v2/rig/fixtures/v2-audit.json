@@ -1,0 +1,84 @@
+{
+ "app": "baseline/v2/index.html",
+ "window": "1440x800",
+ "screens": {
+  "lessonsView": {
+   "words": 1656,
+   "controls": 115,
+   "controlsWithoutScrolling": 28,
+   "pageHeight": 3262,
+   "screensTall": 4.1,
+   "textItems": 382,
+   "medianFontPx": 12,
+   "textItemsUnder14px": 290
+  },
+  "playView": {
+   "words": 154,
+   "controls": 16,
+   "controlsWithoutScrolling": 12,
+   "pageHeight": 1048,
+   "screensTall": 1.3,
+   "textItems": 26,
+   "medianFontPx": 13,
+   "textItemsUnder14px": 20
+  },
+  "songsView": {
+   "words": 55,
+   "controls": 3,
+   "controlsWithoutScrolling": 3,
+   "pageHeight": 800,
+   "screensTall": 1,
+   "textItems": 6,
+   "medianFontPx": 15,
+   "textItemsUnder14px": 2
+  },
+  "setView": {
+   "words": 42,
+   "controls": 1,
+   "controlsWithoutScrolling": 1,
+   "pageHeight": 800,
+   "screensTall": 1,
+   "textItems": 4,
+   "medianFontPx": 15,
+   "textItemsUnder14px": 2
+  },
+  "progressView": {
+   "words": 45,
+   "controls": 2,
+   "controlsWithoutScrolling": 2,
+   "pageHeight": 800,
+   "screensTall": 1,
+   "textItems": 17,
+   "medianFontPx": 15,
+   "textItemsUnder14px": 7
+  },
+  "setupView": {
+   "words": 176,
+   "controls": 17,
+   "controlsWithoutScrolling": 17,
+   "pageHeight": 1026,
+   "screensTall": 1.3,
+   "textItems": 57,
+   "medianFontPx": 14,
+   "textItemsUnder14px": 28
+  }
+ },
+ "lessons": {
+  "charts": 83,
+  "chartsVisibleWithoutScrolling": 14
+ },
+ "play": {
+  "highwayWidth": 1082,
+  "highwayHeight": 608,
+  "highwayShareOfWindow": 0.57,
+  "startButtonTop": 881,
+  "startButtonNeedsScrolling": true,
+  "settingsBesideHighway": 12
+ },
+ "tips": {
+  "distinctTips": 44,
+  "averageWords": 13.9,
+  "longestWords": 29
+ },
+ "tabs": 6
+}

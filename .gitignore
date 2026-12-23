@@ -41,3 +41,6 @@ game/index.prev-*.html
 *.app/
 *.log
 .DS_Store
+v2/game/backups/
+v2/game/lessons/
+v2/game/server.log
