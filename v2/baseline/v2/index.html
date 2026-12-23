@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Hero</title>
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #171a22; --line: #2a2f3b; --text: #e8eaf0; --muted: #8a91a3;
+    --kick: #ff8a1f; --snare: #e8333b; --tom1: #f5d020; --tom2: #2f7bff; --tom3: #22c55e;
+    --hihat: #f5d020; --ride: #2f7bff; --crash1: #22c55e; --crash2: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+  a { color: #8ab8ff; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  h1 span { color: var(--snare); }
+  .status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; display: inline-block; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  select, button, input[type=text], input[type=number] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font: inherit; }
+  button, select { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--snare); border-color: var(--snare); }
+  button.small { padding: 3px 9px; font-size: 12px; }
+  main.two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { main.two { grid-template-columns: 1fr; } }
+  .page { padding: 16px 20px; max-width: 1280px; margin: 0 auto; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .panel h2, .page h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  svg { width: 100%; height: auto; display: block; }
+  .pad { transition: filter .08s; }
+  .pad .face { fill-opacity: .22; stroke-width: 4; }
+  .pad.hit .face { fill-opacity: .95; }
+  .pad.hit { filter: drop-shadow(0 0 14px currentColor); }
+  .pad.learning .face { stroke-dasharray: 8 6; animation: spin 1s linear infinite; }
+  @keyframes spin { to { stroke-dashoffset: -28; } }
+  .pad text { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  td.notes { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .swatch { width: 14px; height: 14px; display: inline-block; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+  .swatch.cym { border-radius: 2px; transform: rotate(45deg); }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); height: 160px; overflow-y: auto; white-space: pre; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .banner { margin: 16px 20px 0; padding: 10px 14px; border-radius: 10px; background: #3a1d1f; border: 1px solid var(--snare); display: none; }
+  .meter { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .meter div { height: 100%; width: 0; background: var(--text); transition: width .1s; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .view[hidden] { display: none !important; }
+  #playView { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { #playView { grid-template-columns: 1fr; } }
+  label.field { display: block; margin: 9px 0; color: var(--muted); font-size: 13px; }
+  label.field[hidden] { display: none; }
+  label.field select, label.field input[type=range] { width: 100%; margin-top: 4px; }
+  label.field b { color: var(--text); font-weight: 600; }
+  .stage { position: relative; background: #07080b; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #highway { display: block; width: 100%; height: min(76vh, 720px); }
+  .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; font-weight: 700; }
+  .hud .big { font-size: 28px; }
+  .hud .mult { font-size: 22px; color: var(--hihat); }
+  #sectionTag { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none; text-align: center; font-weight: 800; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; }
+  #sectionTag small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 1px; }
+  .overlay { position: absolute; inset: 0; background: rgba(7,8,11,.92); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+  .overlay[hidden] { display: none; }
+  .results { max-width: 560px; width: 100%; }
+  .results h3 { margin: 0 0 4px; font-size: 26px; }
+  .results .grade { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .results .tally { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+  .results .tally div { background: var(--panel); border-radius: 8px; padding: 8px; font-size: 12px; }
+  .results .tally b { display: block; font-size: 22px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); white-space: nowrap; }
+  .tag.rush { background: #4a2a10; color: #ffb36b; }
+  .tag.drag { background: #102a4a; color: #8ab8ff; }
+  .tag.good { background: #123a22; color: #7be0a0; }
+  .packs { display: grid; gap: 18px; }
+  .pack h3 { margin: 0 0 2px; font-size: 19px; }
+  .pack .vids { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .card { background: #10131a; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .card:hover { border-color: var(--muted); }
+  .card .nm { font-weight: 600; }
+  .card .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .stars { color: var(--hihat); letter-spacing: 1px; }
+  .packnav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chartinfo { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .chartinfo b { color: var(--text); font-size: 16px; display: block; }
+  #edGrid { overflow-x: auto; user-select: none; margin-top: 10px; }
+  .edrow { display: flex; align-items: center; height: 20px; }
+  .edrow .lab { width: 92px; flex: none; font-size: 12px; color: var(--muted); }
+  .edcell { width: 15px; height: 18px; flex: none; border: 1px solid #1b1f28; background: #0c0f15; cursor: pointer; }
+  .edcell.beat { border-left-color: #3a4152; }
+  .edcell.bar { border-left: 2px solid #8a91a3; }
+  .edcell.on { background: var(--c); }
+  .edcell.acc { background: var(--c); box-shadow: inset 0 0 0 2px #fff; }
+  .edcell.gh { background: var(--c); opacity: .45; }
+  .edhead .edcell { border: none; background: none; font-size: 10px; color: var(--muted); cursor: default; overflow: visible; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpis div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--muted); font-size: 13px; }
+  .kpis b { display: block; font-size: 26px; color: var(--text); }
+  .bar2 { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 90px; }
+  .bar2 i { display: block; height: 100%; background: #22c55e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DRUM <span>HERO</span></h1>
+  <nav>
+    <button data-view="lessonsView" class="active">Lessons</button>
+    <button data-view="playView">Play</button>
+    <button data-view="songsView">My songs</button>
+    <button data-view="setView">Setlist</button>
+    <button data-view="progressView">Progress</button>
+    <button data-view="setupView">Kit setup</button>
+  </nav>
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <select id="device"><option value="">No MIDI device</option></select>
+    <button id="connect" class="primary">Connect kit</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+
+<section id="lessonsView" class="view page">
+  <div class="packnav" id="packNav"></div>
+  <div class="packs" id="packs"></div>
+</section>
+
+<main id="playView" class="view" hidden>
+  <aside class="panel">
+    <div class="chartinfo" id="chartInfo"></div>
+    <label class="field">Practice<select id="range"></select></label>
+    <label class="field">Repeat<select id="repeat">
+      <option value="1">Once</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option></select></label>
+    <label class="field">Tempo: <b id="bpmLabel"></b><input type="range" id="bpm" min="30" max="220" step="1"></label>
+    <label class="field">Dynamics scoring<select id="dyn">
+      <option value="0">Off (timing only)</option><option value="40">Relaxed</option><option value="28" selected>Normal</option><option value="18">Strict</option></select></label>
+    <label class="field">Note speed: <b id="speedLabel"></b><input type="range" id="speed" min="0.5" max="2" step="0.1"></label>
+    <label class="field">Latency offset: <b id="latLabel"></b> ms<input type="range" id="latency" min="-150" max="250" step="1"></label>
+    <div class="row" style="margin-top:0"><button id="calib" class="small">Calibrate latency by tapping</button></div>
+    <label class="field"><input type="checkbox" id="click" checked> Metronome click</label>
+    <label class="field">Backing drums<select id="backing">
+      <option value="off">Off</option>
+      <option value="synth">Built-in sounds</option>
+      <option value="midi">EZdrummer (MIDI out)</option></select></label>
+    <label class="field" id="midiOutField" hidden>Send backing to<select id="midiOut"><option value="">No MIDI output found</option></select></label>
+    <label class="field">Backing volume: <b id="backVolLabel"></b>%<input type="range" id="backVol" min="0" max="100" step="5"></label>
+    <label class="field" id="audioField" hidden>Song audio volume: <b id="audVolLabel"></b>%<input type="range" id="audVol" min="0" max="100" step="5"></label>
+    <label class="field"><input type="checkbox" id="padSounds"> Built-in sounds when I hit pads</label>
+    <label class="field"><input type="checkbox" id="padForward"> Also send my pad hits to the MIDI output</label>
+    <div class="row">
+      <button id="start" class="primary">Start</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p class="hint">Big gems are accents, small gems are ghost notes. Hollow gems are cross-stick or open hi-hat. The bar on the right shows how loud the chart wants you (white line) and how loud you are playing.</p>
+  </aside>
+  <section class="stage">
+    <canvas id="highway"></canvas>
+    <div class="hud">
+      <div><div class="big" id="score">0</div><div id="combo">Streak 0</div></div>
+      <div style="text-align:right"><div class="mult" id="mult">x1</div><div id="judge">&nbsp;</div></div>
+    </div>
+    <div id="sectionTag"></div>
+    <div class="overlay" id="results" hidden><div class="results" id="resultsBody"></div></div>
+  </section>
+</main>
+
+<section id="songsView" class="view page" hidden>
+  <h2>My songs</h2>
+  <div class="row" style="margin-top:0">
+    <button id="impMidi" class="primary">Import MIDI file</button>
+    <button id="impChart">Import chart file</button>
+    <button id="newChart">New blank chart</button>
+    <input type="file" id="midiFile" accept=".mid,.midi" hidden>
+    <input type="file" id="chartFile" accept=".json" hidden>
+    <input type="file" id="audioFile" accept="audio/*" hidden>
+  </div>
+  <p class="hint">Import a drum MIDI file from the transcription helper, Klangio, EZdrummer or any other source. Attach the song's audio to play along with it. Audio stays in this browser on this Mac.</p>
+  <div class="panel" style="margin-top:12px"><table id="songList"></table></div>
+  <div class="panel" id="editor" style="margin-top:12px" hidden>
+    <h2>Chart editor</h2>
+    <div class="row" style="margin-top:0">
+      <label>Title <input type="text" id="edTitle" size="24"></label>
+      <label>Tempo <input type="number" id="edBpm" min="30" max="260" style="width:80px"></label>
+      <label>Grid <select id="edSub"><option value="4">16ths</option><option value="2">8ths</option><option value="3">8th triplets</option><option value="6">16th triplets</option></select></label>
+      <label>Audio offset (ms) <input type="number" id="edOff" step="5" style="width:90px"></label>
+    </div>
+    <div class="row">
+      <label>Sections <input type="text" id="edSecs" size="60" placeholder="1:Intro, 5:Verse, 13:Chorus"></label>
+    </div>
+    <div class="row">
+      <button id="edPrev">◀ Previous 4 bars</button><b id="edPos"></b><button id="edNext">Next 4 bars ▶</button>
+      <button id="edAdd">Add 4 bars</button><button id="edDel">Remove last bar</button>
+      <button id="edCopy">Copy these 4 bars to the next 4</button>
+      <button id="edPlay" class="primary">Play this chart</button>
+    </div>
+    <div id="edGrid"></div>
+    <p class="hint">Click a cell to cycle: normal, accent, ghost, empty. Sections are written as bar number, colon, name. Changes save as you go.</p>
+  </div>
+</section>
+
+<section id="setView" class="view page" hidden>
+  <h2>Setlist</h2>
+  <div class="row" style="margin-top:0"><label>Name <input type="text" id="setName" size="30"></label></div>
+  <div class="panel" style="margin-top:12px"><table id="setList"></table></div>
+  <p class="hint">Add charts with the "+ Set" button on a lesson or in My songs. Readiness is your best full run in the last 30 days: accuracy, scaled down if you played under the chart's tempo.</p>
+</section>
+
+<section id="progressView" class="view page" hidden>
+  <h2>Progress</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h2>By chart</h2><table id="progTable"></table></div>
+  <div class="panel" style="margin-top:12px"><h2>Recent runs</h2><table id="logTable"></table></div>
+  <div class="row">
+    <button id="backup">Back up all my data</button>
+    <button id="restore">Restore from backup</button>
+    <input type="file" id="restoreFile" accept=".json" hidden>
+  </div>
+</section>
+
+<main id="setupView" class="view two" hidden>
+  <section class="panel">
+    <h2>Your kit</h2>
+    <svg id="kit" viewBox="0 0 800 520" aria-label="Drum kit"></svg>
+    <div class="meter"><div id="vel"></div></div>
+    <p class="hint">Hit any pad to see it light up. Click a pad, or a Learn button, then strike that pad on your kit to teach it. No kit plugged in? Use the keyboard: Space kick, F snare, D cross-stick, J hi-hat, I open hi-hat, H hi-hat pedal, G tom 1, K tom 2, L tom 3, R crash 1, U crash 2, O ride, P ride bell. Hold Shift for an accent, or Z for a ghost note.</p>
+  </section>
+  <aside>
+    <section class="panel">
+      <h2>Pad mapping</h2>
+      <table id="map"></table>
+      <div class="row">
+        <button id="learnAll">Learn all pads</button>
+        <button id="reset">Reset to TD-17/TD-25 defaults</button>
+      </div>
+      <div class="row">
+        <button id="export">Export mapping</button>
+        <button id="import">Import mapping</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>MIDI monitor</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+<script>
+// ===================== Core: pads, mapping, MIDI in, keyboard =====================
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+
+// "cym" pads are drawn as cymbals, the rest as drum heads.
+const PADS = [
+  { id: 'crash1', name: 'Crash 1', color: 'var(--crash1)', cym: true,  x: 150, y: 90,  r: 72, key: 'r' },
+  { id: 'crash2', name: 'Crash 2', color: 'var(--crash2)', cym: true,  x: 560, y: 80,  r: 72, key: 'u' },
+  { id: 'ride',   name: 'Ride',    color: 'var(--ride)',   cym: true,  x: 690, y: 210, r: 82, key: 'o' },
+  { id: 'hihat',  name: 'Hi-hat',  color: 'var(--hihat)',  cym: true,  x: 90,  y: 250, r: 62, key: 'j' },
+  { id: 'tom1',   name: 'Tom 1',   color: 'var(--tom1)',   cym: false, x: 300, y: 170, r: 52, key: 'g' },
+  { id: 'tom2',   name: 'Tom 2',   color: 'var(--tom2)',   cym: false, x: 440, y: 170, r: 56, key: 'k' },
+  { id: 'snare',  name: 'Snare',   color: 'var(--snare)',  cym: false, x: 230, y: 320, r: 60, key: 'f' },
+  { id: 'tom3',   name: 'Tom 3',   color: 'var(--tom3)',   cym: false, x: 560, y: 340, r: 70, key: 'l' },
+  { id: 'kick',   name: 'Kick',    color: 'var(--kick)',   cym: false, x: 390, y: 400, r: 90, key: ' ' },
+];
+const PEDAL = { id: 'hhpedal', name: 'Hi-hat pedal', key: 'h' };
+// Articulations: a second sound on a pad that charts can ask for by name.
+const ARTS = [
+  { id: 'xstick', name: 'Cross-stick',  parent: 'snare', art: 'xstick', key: 'd' },
+  { id: 'hhopen', name: 'Open hi-hat',  parent: 'hihat', art: 'open',   key: 'i' },
+  { id: 'bell',   name: 'Ride bell',    parent: 'ride',  art: 'bell',   key: 'p' },
+];
+const MAP_ROWS = [...PADS, PEDAL, ...ARTS];
+const padInfo = id => PADS.find(p => p.id === id);
+const nameOf = id => (MAP_ROWS.find(p => p.id === id) || {}).name || id;
+const cssColor = id => getComputedStyle(document.documentElement).getPropertyValue('--' + id).trim();
+
+// Roland TD-17 and TD-25 factory note numbers. Learn overrides them.
+const DEFAULT_MAP = {
+  kick: [36], snare: [38, 40], xstick: [37], tom1: [48, 50], tom2: [45, 47], tom3: [43, 58],
+  hihat: [42, 22], hhopen: [46, 26], hhpedal: [44], crash1: [49, 55], crash2: [57, 52], ride: [51, 59], bell: [53],
+};
+const STORE_KEY = 'drumhero.mapping.v1';
+function loadMapping() {
+  const m = store.get(STORE_KEY, null);
+  if (!m || !m.kick) return structuredClone(DEFAULT_MAP);
+  // Mappings saved before articulations existed: split them out of their parent pads.
+  for (const a of ARTS) if (!m[a.id]) {
+    m[a.id] = DEFAULT_MAP[a.id].slice();
+    for (const k in m) if (k !== a.id) m[k] = m[k].filter(n => !m[a.id].includes(n));
+  }
+  return m;
+}
+let mapping = loadMapping();
+const saveMapping = () => store.set(STORE_KEY, mapping);
+let learning = [];
+let midiAccess = null, input = null;
+let hihatOpen = 127;        // CC4: 0 open to 127 closed
+
+function idForNote(note) { for (const id in mapping) if (mapping[id].includes(note)) return id; return null; }
+// A MIDI note becomes a pad plus an optional articulation.
+function resolveNote(note) {
+  const id = idForNote(note);
+  if (!id) return { pad: null, art: null };
+  const a = ARTS.find(x => x.id === id);
+  if (a) return { pad: a.parent, art: a.art };
+  if (id === 'hihat' && hihatOpen < 64) return { pad: id, art: 'open' };
+  return { pad: id, art: null };
+}
+
+// ---------- Kit drawing ----------
+const svgNS = 'http://www.w3.org/2000/svg';
+const kit = $('kit');
+const padEls = {};
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+for (const p of PADS) {
+  const g = el('g', { class: 'pad', style: `color:${p.color};cursor:pointer` }, kit);
+  if (p.cym) {
+    el('ellipse', { class: 'face', cx: p.x, cy: p.y, rx: p.r, ry: p.r * 0.62, fill: 'currentColor', stroke: 'currentColor' }, g);
+    el('ellipse', { cx: p.x, cy: p.y, rx: p.r * 0.18, ry: p.r * 0.11, fill: 'currentColor' }, g);
+  } else {
+    el('circle', { class: 'face', cx: p.x, cy: p.y, r: p.r, fill: 'currentColor', stroke: 'currentColor' }, g);
+    el('circle', { cx: p.x, cy: p.y, r: p.r - 9, fill: 'none', stroke: 'currentColor', 'stroke-opacity': .5, 'stroke-width': 2 }, g);
+  }
+  const t = el('text', { x: p.x, y: p.cym ? p.y + p.r * 0.36 : p.y + 5 }, g);
+  t.textContent = p.name;
+  g.addEventListener('click', () => startLearn([p.id]));
+  padEls[p.id] = g;
+}
+
+// ---------- Mapping table ----------
+const mapTable = $('map');
+function renderMap() {
+  mapTable.innerHTML = '';
+  for (const p of MAP_ROWS) {
+    const tr = document.createElement('tr');
+    const base = p.parent ? padInfo(p.parent) : p;
+    const sw = base.color ? `<span class="swatch${base.cym ? ' cym' : ''}" style="background:${base.color}"></span>` : '<span class="swatch" style="background:#555"></span>';
+    const isLearning = learning[0] === p.id;
+    tr.innerHTML = `<td>${sw}${p.name}</td><td class="notes">${(mapping[p.id] || []).join(', ') || '-'}</td>
+      <td style="text-align:right"><button class="small">${isLearning ? 'Hit it now…' : 'Learn'}</button></td>`;
+    tr.querySelector('button').onclick = () => startLearn([p.id]);
+    mapTable.appendChild(tr);
+  }
+  for (const id in padEls) padEls[id].classList.toggle('learning', learning[0] === id);
+}
+// The first hit replaces the row's notes; more hits within 3 s add zones (rim, edge).
+let learnTimer = null, learnFresh = true;
+function startLearn(ids) { learning = ids.slice(); learnFresh = true; renderMap(); log(`Learning ${nameOf(learning[0])}: strike it now`); }
+function learnHit(note) {
+  const id = learning[0];
+  for (const k in mapping) if (k !== id) mapping[k] = mapping[k].filter(n => n !== note);
+  if (learnFresh) { mapping[id] = []; learnFresh = false; }
+  if (!mapping[id].includes(note)) mapping[id].push(note);
+  saveMapping();
+  clearTimeout(learnTimer);
+  learnTimer = setTimeout(() => {
+    learning.shift(); learnFresh = true; renderMap();
+    if (learning.length) log(`Learning ${nameOf(learning[0])}: strike it now`); else log('Mapping saved.');
+  }, 3000);
+  renderMap();
+}
+
+// ---------- Hits ----------
+const velBar = $('vel');
+function onHit(note, velocity, source, time = performance.now()) {
+  if (learning.length && source === 'midi') learnHit(note);
+  const { pad, art } = resolveNote(note);
+  log(`note ${String(note).padStart(3)}  vel ${String(velocity).padStart(3)}  ${pad ? nameOf(pad) : 'unmapped'}${art ? ' (' + art + ')' : ''}`);
+  velBar.style.width = (velocity / 127 * 100) + '%';
+  if (pad && actx && $('padSounds').checked) drumSound(pad, velocity, actx.currentTime, art);
+  if (pad && midiOut && $('padForward').checked) {
+    const out = gmNote(pad, art);
+    midiOut.send([0x90 | MIDI_CH, out, velocity]);
+    midiOut.send([0x80 | MIDI_CH, out, 0], performance.now() + 80);
+  }
+  const g = padEls[pad];
+  if (g) { g.classList.add('hit'); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove('hit'), 90 + velocity); }
+  window.dispatchEvent(new CustomEvent('drumhit', { detail: { pad, art, note, velocity, time } }));
+}
+const logEl = $('log');
+function log(msg) {
+  logEl.textContent += msg + '\n';
+  const lines = logEl.textContent.split('\n');
+  if (lines.length > 200) logEl.textContent = lines.slice(-200).join('\n');
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---------- MIDI in ----------
+const deviceSel = $('device'), dot = $('dot'), banner = $('banner');
+function showBanner(msg) { banner.textContent = msg; banner.style.display = 'block'; }
+async function connect() {
+  if (!navigator.requestMIDIAccess) {
+    showBanner('This browser has no Web MIDI support. Open this page in Chrome or Edge. You can still use the keyboard to try it out.');
+    return;
+  }
+  try { midiAccess = await navigator.requestMIDIAccess(); }
+  catch (e) { showBanner('MIDI access was blocked. Allow MIDI for this page in the browser’s site settings, then try again.'); return; }
+  banner.style.display = 'none';
+  midiAccess.onstatechange = refreshDevices;
+  refreshDevices();
+}
+function refreshDevices() {
+  const inputs = [...midiAccess.inputs.values()];
+  const prev = deviceSel.value;
+  deviceSel.innerHTML = inputs.length ? '' : '<option value="">No MIDI device found</option>';
+  for (const i of inputs) deviceSel.add(new Option(i.name, i.id));
+  const roland = inputs.find(i => /td-?\d|roland/i.test(i.name));
+  deviceSel.value = inputs.some(i => i.id === prev) ? prev : (roland || inputs[0] || {}).id || '';
+  selectInput();
+  refreshOutputs();
+}
+function selectInput() {
+  if (input) input.onmidimessage = null;
+  input = midiAccess && midiAccess.inputs.get(deviceSel.value);
+  dot.classList.toggle('on', !!input);
+  if (input) { input.onmidimessage = onMidi; log(`Connected: ${input.name}`); }
+}
+function onMidi(e) {
+  const [status, d1, d2] = e.data;
+  const type = status & 0xf0;
+  if (type === 0x90 && d2 > 0) onHit(d1, d2, 'midi', e.timeStamp || performance.now());
+  else if (type === 0xb0 && d1 === 4) hihatOpen = d2;
+}
+deviceSel.onchange = selectInput;
+$('connect').onclick = connect;
+
+// ---------- Keyboard fallback ----------
+let ghostKey = false;
+window.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'z') ghostKey = false; });
+window.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (e.repeat || tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && /text|number/.test(e.target.type))) return;
+  if (e.metaKey || e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { ghostKey = true; return; }
+  const p = MAP_ROWS.find(p => p.key === k);
+  if (!p || !mapping[p.id] || !mapping[p.id].length) return;
+  e.preventDefault();
+  onHit(mapping[p.id][0], e.shiftKey ? 118 : ghostKey ? 38 : 90, 'key', e.timeStamp);
+});
+
+// ---------- Setup buttons ----------
+$('learnAll').onclick = () => startLearn(MAP_ROWS.map(p => p.id));
+$('reset').onclick = () => { mapping = structuredClone(DEFAULT_MAP); learning = []; saveMapping(); renderMap(); log('Reset to Roland defaults.'); };
+function download(name, text, type = 'application/json') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('export').onclick = () => download('drumhero-mapping.json', JSON.stringify(mapping, null, 2));
+$('import').onclick = () => $('importFile').click();
+$('importFile').onchange = async () => {
+  try {
+    const m = JSON.parse(await $('importFile').files[0].text());
+    if (!m.kick) throw 0;
+    store.set(STORE_KEY, m); mapping = loadMapping(); saveMapping(); renderMap(); log('Mapping imported.');
+  } catch (e) { log('That file is not a Drum Hero mapping.'); }
+};
+renderMap();
+log('Press "Connect kit" with your TD-17 or TD-25 plugged in by USB.');
+if (navigator.permissions) navigator.permissions.query({ name: 'midi' }).then(s => { if (s.state === 'granted') connect(); }).catch(() => {});
+
+// ---------- Audio: click and built-in drum sounds ----------
+let actx = null;
+function ensureAudio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  actx.resume();
+}
+function clickAt(ctxTime, accent) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.value = accent ? 1600 : 1000;
+  g.gain.setValueAtTime(accent ? 0.5 : 0.3, ctxTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctxTime + 0.05);
+  o.connect(g).connect(actx.destination);
+  o.start(ctxTime); o.stop(ctxTime + 0.06);
+}
+let noiseBuf = null;
+function noise() {
+  if (!noiseBuf) {
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = actx.createBufferSource(); s.buffer = noiseBuf; return s;
+}
+function env(t, peak, decay) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(Math.max(peak, 0.0002), t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  g.connect(actx.destination);
+  return g;
+}
+function tone(t, f0, f1, peak, decay) {
+  const o = actx.createOscillator();
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + decay * 0.6);
+  o.connect(env(t, peak, decay));
+  o.start(t); o.stop(t + decay + 0.05);
+}
+function hiss(t, type, freq, peak, decay) {
+  const n = noise(), f = actx.createBiquadFilter();
+  f.type = type; f.frequency.value = freq;
+  n.connect(f).connect(env(t, peak, decay));
+  n.start(t); n.stop(t + decay + 0.05);
+}
+const TOM_PITCH = { tom1: 220, tom2: 160, tom3: 110 };
+function drumSound(pad, vel, t, art) {
+  const v = Math.pow(vel / 127, 1.5);
+  if (v <= 0) return;
+  if (pad === 'kick') { tone(t, 150, 45, 1.0 * v, 0.35); hiss(t, 'lowpass', 1200, 0.15 * v, 0.02); }
+  else if (pad === 'snare' && art === 'xstick') { tone(t, 900, 700, 0.35 * v, 0.04); hiss(t, 'bandpass', 2400, 0.3 * v, 0.03); }
+  else if (pad === 'snare') { tone(t, 240, 170, 0.45 * v, 0.1); hiss(t, 'highpass', 1500, 0.6 * v, 0.18); }
+  else if (TOM_PITCH[pad]) { tone(t, TOM_PITCH[pad] * 1.4, TOM_PITCH[pad], 0.8 * v, 0.4); }
+  else if (pad === 'hihat') hiss(t, 'highpass', 7000, 0.35 * v, art === 'open' ? 0.35 : 0.05);
+  else if (pad === 'hhpedal') hiss(t, 'highpass', 6000, 0.2 * v, 0.04);
+  else if (pad === 'ride' && art === 'bell') { tone(t, 880, 860, 0.2 * v, 0.5); hiss(t, 'bandpass', 9000, 0.1 * v, 0.3); }
+  else if (pad === 'ride') { hiss(t, 'bandpass', 9000, 0.22 * v, 0.6); tone(t, 520, 500, 0.05 * v, 0.5); }
+  else if (pad === 'crash1' || pad === 'crash2') hiss(t, 'highpass', pad === 'crash1' ? 4000 : 3200, 0.45 * v, 1.4);
+}
+
+// ---------- MIDI out (backing drums) ----------
+const GM_NOTE = { kick: 36, snare: 38, hihat: 42, hhpedal: 44, tom1: 48, tom2: 45, tom3: 43, crash1: 49, crash2: 57, ride: 51 };
+const GM_ART = { xstick: 37, open: 46, bell: 53 };
+const gmNote = (pad, art) => (art && GM_ART[art]) || GM_NOTE[pad];
+const MIDI_CH = 9;
+let midiOut = null;
+const midiOutSel = $('midiOut');
+function refreshOutputs() {
+  if (!midiAccess) return;
+  const outs = [...midiAccess.outputs.values()];
+  const prev = midiOutSel.value || prefs.midiOut;
+  midiOutSel.innerHTML = outs.length ? '' : '<option value="">No MIDI output found</option>';
+  for (const o of outs) midiOutSel.add(new Option(o.name, o.name));
+  const iac = outs.find(o => /iac/i.test(o.name));
+  midiOutSel.value = outs.some(o => o.name === prev) ? prev : (iac || outs[0] || {}).name || '';
+  selectOutput();
+}
+function selectOutput() {
+  midiOut = midiAccess && [...midiAccess.outputs.values()].find(o => o.name === midiOutSel.value) || null;
+  if (midiOutSel.value) { prefs.midiOut = midiOutSel.value; savePrefs(); }
+}
+midiOutSel.onchange = selectOutput;
+
+// ---------- Small IndexedDB store for song audio ----------
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('drumhero', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('audio');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(key, val) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('audio', 'readwrite'); t.objectStore('audio').put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet(key) { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('audio').objectStore('audio').get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbDel(key) { const d = await idb(); return new Promise(res => { const t = d.transaction('audio', 'readwrite'); t.objectStore('audio').delete(key); t.oncomplete = res; t.onerror = res; }); }
+
+// ===================== Charts: format, lesson builder, lesson library =====================
+// A chart: { id, title, pack, ts, pulses (clicks per bar), sub (grid cells per click), bpm (clicks per minute),
+//   bars, notes: [{ p (position in clicks), pad, v (target velocity), art, hand, grace, lead }],
+//   sections: [{ name, bar }], tempo: [{ p, bpm }] (optional tempo map), video, tip, audioName, audioOffset }
+const TS = { '4/4': 4, '3/4': 3, '2/4': 2, '6/8': 2, '12/8': 4 };
+const VEL = { x: 90, X: 118, m: 64, o: 38 };
+const LANE = {
+  hihat: ['hihat'], hho: ['hihat', 'open'], hhp: ['hhpedal'], snare: ['snare'], xs: ['snare', 'xstick'],
+  tom1: ['tom1'], tom2: ['tom2'], tom3: ['tom3'], crash1: ['crash1'], crash2: ['crash2'],
+  ride: ['ride'], bell: ['ride', 'bell'], kick: ['kick'],
+};
+const clampV = v => Math.max(12, Math.min(127, Math.round(v)));
+const sortNotes = c => { c.notes.sort((a, b) => a.p - b.p || (b.lead || 0) - (a.lead || 0)); return c; };
+
+// Kit lessons are written as one string per drum per bar: x hit, X accent, m medium, o ghost, . rest.
+// form: [section name, bar sequence of part names, loudness at start, loudness at end]
+function lesson(d) {
+  const ts = d.ts || '4/4', pulses = TS[ts], grid = d.grid || 16;
+  const c = { id: d.id, title: d.name, pack: d.pack, ts, pulses, sub: grid / pulses, bpm: d.bpm, notes: [], sections: [], video: d.video, tip: d.tip };
+  let bar = 0;
+  for (const [name, seq, d0 = 1, d1 = d0] of d.form) {
+    c.sections.push({ name, bar });
+    const keys = seq.trim().split(/\s+/), total = keys.length * grid;
+    keys.forEach((k, bi) => {
+      const part = d.parts[k];
+      if (!part) throw Error(`${d.id}: no part ${k}`);
+      const stick = part.stick ? part.stick.replace(/\s/g, '') : null;
+      for (const lane in part) {
+        if (lane === 'stick') continue;
+        const pat = part[lane].replace(/\s/g, '');
+        if (pat.length !== grid) throw Error(`${d.id} ${k}.${lane}: ${pat.length} steps, want ${grid}`);
+        const [pad, art] = LANE[lane];
+        [...pat].forEach((ch, i) => {
+          if (ch === '.') return;
+          if (!VEL[ch]) throw Error(`${d.id}: bad character ${ch}`);
+          const f = d0 + (d1 - d0) * ((bi * grid + i) / total);
+          const n = { p: (bar + bi) * pulses + i * pulses / grid, pad, v: clampV(VEL[ch] * f) };
+          if (art) n.art = art;
+          if (stick && stick[i] && stick[i] !== '.') n.hand = stick[i];
+          c.notes.push(n);
+        });
+      }
+    });
+    bar += keys.length;
+  }
+  c.bars = bar;
+  return sortNotes(c);
+}
+
+// Rudiments are written as sticking tokens on a grid: R L, > accent, f flam, d drag, z buzz, 2 diddle, - rest.
+function rudiment(num, name, fam, grid, pat, bpm, bars = 4, video) {
+  const c = { id: 'rud' + num, title: `${num}. ${name}`, pack: 'Rudiments: ' + fam, ts: '4/4', pulses: 4, sub: grid / 4, bpm, bars, notes: [], sections: [{ name, bar: 0 }], video, rud: true,
+    tip: 'Sticking is shown on each note. The kit cannot tell which hand you used, so the score covers rhythm and accents. Check the written rudiment on the PAS sheet.' };
+  const toks = pat.trim().split(/\s+/), step = 4 / grid;
+  for (let i = 0; i < grid * bars; i++) {
+    const t = toks[i % toks.length];
+    if (t === '-') continue;
+    const m = /^([fdz2>]*)([RL])$/.exec(t);
+    if (!m) throw Error(`rudiment ${num}: bad token ${t}`);
+    const fl = m[1], hand = m[2], other = hand === 'R' ? 'L' : 'R', p = i * step;
+    const lead = (ms) => c.notes.push({ p, pad: 'snare', v: 34, hand: other, grace: true, lead: ms });
+    if (fl.includes('f')) lead(30);
+    if (fl.includes('d')) { lead(64); lead(32); }
+    const n = { p, pad: 'snare', v: fl.includes('>') ? 118 : 76, hand };
+    if (fl.includes('z')) n.art = 'buzz';
+    c.notes.push(n);
+    if (fl.includes('2')) c.notes.push({ p: p + step / 2, pad: 'snare', v: 70, hand });
+  }
+  return sortNotes(c);
+}
+
+// ---------- Tutorials the lessons point to ----------
+const YT = id => 'https://www.youtube.com/watch?v=' + id;
+const V = {
+  g90: ['Play 90% of worship songs with this groove', 'Stephen Clark', YT('DaXEZ5fHka8')],
+  g5: ['5 Grooves EVERY Church Drummer NEEDS to Know', 'Worship Artistry', YT('r24vADVmTy0')],
+  g4: ['4 Grooves Every Worship Drummer Should Know', 'Worship Leader Hangout', YT('MuIKbaoKUbs')],
+  t3: ['3 Essential Tom Grooves for Worship Drummers', 'Worship Artistry', YT('lGv51w504sc')],
+  t5: ['5 EASY Tom Beats EVERY Church Drummer Should Know', 'Drum Beats Online', YT('cTTR8HdFeVc')],
+  bFloor: ['Building with the Floor Tom and Snare', 'Worship Catalyst', YT('lHgPVEyNZwc')],
+  bFix: ['Fix Your Worship Drumming Builds FOREVER', 'Adam Z Drumming', YT('x7ElX4_Rcx8')],
+  bBig: ['The BEST Groove for the HUGE Worship Moments', 'DeBoltDrumming', YT('AOmZCwKKIzI')],
+  bSoft: ['How to play softly in church - but still use STICKS!', 'Stephen Clark', YT('Tu7QTM5r2oI')],
+  s68: ['3 Steps to playing in 6/8 in CHURCH', 'Stephen Clark', YT('b-cBqXDcj9Q')],
+  s34: ['3 steps to playing in 3/4 time without wrecking the band', 'Stephen Clark', YT('aDh8xdFz5Oc')],
+  s68b: ['How To Play 6/8 Drum Beats', 'Jon Dittert Drums', YT('eWy1gkCP7iI')],
+  s68f: ['5 Worship Drum Fills for Beginners in 6/8', 'Adam Z Drumming', YT('rEyuxafK7uk')],
+  ghost: ['Perfect Ghost Notes Techniques and Exercises', 'Noah Alexxander', YT('0-08d_jnei4')],
+  parts: ['5 Must Learn Worship Drum Parts for Beginners', 'Timothy Cincala', YT('Duu3YOTaeW4')],
+  new7: ['7 things I wish I knew as a new church drummer', 'Stephen Clark', YT('NEXM-BkLfCU')],
+  pas: ['International Drum Rudiments', 'Percussive Arts Society', 'https://www.pas.org/resources/rudiments'],
+  para: ['Rudiment Lessons: Single Paradiddle', 'Vic Firth', YT('vOLzV8dWCgw')],
+  pdd: ['Rudiment Lessons: Paradiddle-diddle', 'Vic Firth', YT('gXlB9bBUMK4')],
+  flamp: ['Flam Paradiddle - Drum Rudiment Lesson', 'Drumeo', YT('4_xWnXHYiR4')],
+};
+const PACKS = [
+  { name: 'Core worship grooves', blurb: 'The handful of grooves that carry most of a Sunday set, at verse and chorus volume.', videos: [V.g90, V.g5, V.g4] },
+  { name: 'Tom grooves', blurb: 'Floor tom patterns for bridges and big sections.', videos: [V.t3, V.t5] },
+  { name: 'Builds and dynamics', blurb: 'Crescendos, quiet playing with sticks and the big moment. Dynamics scoring matters most here.', videos: [V.bFloor, V.bFix, V.bBig, V.bSoft] },
+  { name: '6/8 and 3/4', blurb: 'Compound and waltz time, with fills and a build.', videos: [V.s68, V.s34, V.s68b, V.s68f] },
+  { name: 'CCM kit exercises', blurb: 'Ghost notes, fills that land, transitions and a full song form.', videos: [V.ghost, V.parts, V.new7] },
+  { name: 'Rudiments: Rolls', blurb: 'PAS rudiments 1 to 15.', videos: [V.pas] },
+  { name: 'Rudiments: Paradiddles', blurb: 'PAS rudiments 16 to 19.', videos: [V.pas, V.para, V.pdd] },
+  { name: 'Rudiments: Flams', blurb: 'PAS rudiments 20 to 30.', videos: [V.pas, V.flamp] },
+  { name: 'Rudiments: Drags', blurb: 'PAS rudiments 31 to 40.', videos: [V.pas] },
+];
+
+// ---------- Shared bars (4/4, sixteen steps) ----------
+const P = {
+  VX:  { hihat: 'm.m. m.m. m.m. m.m.', xs: '.... x... .... x...', kick: 'x... .... x.x. ....' },
+  CH:  { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x... ..x. x... ....' },
+  CHc: { crash1: 'X... .... .... ....', hihat: '..x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x... ..x. x... ....' },
+  B8:  { snare: 'x.x. x.x. x.x. x.x.', kick: 'x... x... x... x...' },
+  B16: { snare: 'xxxx xxxx xxxx xxxx', kick: 'x... x... x... x...', stick: 'RLRL RLRL RLRL RLRL' },
+  BT:  { snare: 'x.x. x.x. x.x. x.x.', tom3: 'x.x. x.x. x.x. x.x.', kick: 'x... x... x... x...' },
+  BIGc:{ crash1: 'X... x... x... x...', snare: '.... X... .... X...', kick: 'x.x. ..x. x.x. ....' },
+  BIG: { crash1: 'x... x... x... x...', snare: '.... X... .... X...', kick: 'x.x. ..x. x.x. ....' },
+  F1:  { hihat: 'x.x. x.x. x.x. ....', snare: '.... X... .... xxxx', kick: 'x... ..x. x... ....' },
+  F2:  { hihat: 'x.x. x.x. .... ....', snare: '.... X... xxxx ....', tom1: '.... .... .... xx..', tom3: '.... .... .... ..xx', kick: 'x... ..x. x... x...' },
+  F4:  { snare: 'xxxx .... .... ....', tom1: '.... xxxx .... ....', tom2: '.... .... xxxx ....', tom3: '.... .... .... xxxx', kick: 'x... x... x... x...' },
+  TF:  { tom3: 'x.x. ..x. x.x. ..x.', snare: '.... X... .... X...', kick: 'x... .... x.x. ....' },
+};
+const G = 'Core worship grooves', T = 'Tom grooves', B = 'Builds and dynamics', S = '6/8 and 3/4', C = 'CCM kit exercises';
+
+const LESSONS = [
+  // ----- Core worship grooves -----
+  lesson({ id: 'g-verse', pack: G, name: 'Verse pocket with cross-stick', bpm: 72, video: [V.g90, V.g5],
+    tip: 'Keep everything under the vocal. Cross-stick on 2 and 4, soft hi-hat.',
+    parts: P, form: [['Verse', 'VX VX VX VX VX VX VX VX', 0.75]] }),
+  lesson({ id: 'g-chorus', pack: G, name: 'Chorus groove, straight 8ths', bpm: 76, video: [V.g90, V.g4],
+    tip: 'Crash on the first beat of each four-bar phrase. Snare backbeat is the loudest thing you play.',
+    parts: P, form: [['Chorus', 'CHc CH CH CH CHc CH CH CH']] }),
+  lesson({ id: 'g-floor4', pack: G, name: 'Four on the floor', bpm: 118, video: [V.g5],
+    tip: 'Kick on every beat. The chorus moves the right hand to open hi-hat on the off-beats.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x... x... x... x...' },
+             Bc: { crash1: 'X... .... .... ....', hho: '..x. ..x. ..x. ..x.', snare: '.... X... .... X...', kick: 'x... x... x... x...' },
+             B: { hho: '..x. ..x. ..x. ..x.', snare: '.... X... .... X...', kick: 'x... x... x... x...' } },
+    form: [['Verse', 'A A A A', 0.75], ['Chorus', 'Bc B B B']] }),
+  lesson({ id: 'g-half', pack: G, name: 'Half-time feel', bpm: 70, video: [V.g4],
+    tip: 'One backbeat per bar, on beat 3. Leave the space alone.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... .... X... ....', kick: 'x... ..x. .... ..x.' } },
+    form: [['Half-time', 'A A A A A A A A', 0.9]] }),
+  lesson({ id: 'g-16', pack: G, name: 'Ballad with 16th-note hi-hat', bpm: 64, video: [V.g5],
+    tip: 'Two hands on the hi-hat, right hand drops to the snare on 2 and 4. Lean on the 8th notes.',
+    parts: { A: { hihat: 'xmxm .mxm xmxm .mxm', snare: '.... X... .... X...', kick: 'x... ...x x.x. ....', stick: 'RLRL RLRL RLRL RLRL' } },
+    form: [['Ballad', 'A A A A A A A A', 0.85]] }),
+  lesson({ id: 'g-wash', pack: G, name: 'Washy chorus on the crash', bpm: 74, video: [V.g4, V.bBig],
+    tip: 'Quarter notes on the crash, played like a ride. Big but even.',
+    parts: P, form: [['Chorus', 'BIGc BIG BIG BIG BIGc BIG BIG BIG']] }),
+  lesson({ id: 'g-kicks', pack: G, name: 'Same hands, four kick patterns', bpm: 76, video: [V.g90],
+    tip: 'The hands never change. Each section moves the kick, the way you would follow a bass player.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x... .... x... ....' },
+             B: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x... ..x. x... ....' },
+             C2: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x..x .... x.x. ....' },
+             D: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X... .... X...', kick: 'x.x. ..x. ..x. ..x.' } },
+    form: [['Kick 1', 'A A'], ['Kick 2', 'B B'], ['Kick 3', 'C2 C2'], ['Kick 4', 'D D']] }),
+  lesson({ id: 'g-form', pack: G, name: 'Verse into chorus', bpm: 74, video: [V.g90, V.bFix],
+    tip: 'Quiet verse, a two-bar build, then the chorus. Hit the crash and the kick together on the downbeat.',
+    parts: P, form: [['Verse', 'VX VX VX VX', 0.7], ['Build', 'B8 B8', 0.4, 1], ['Chorus', 'CHc CH CH CH'], ['Down', 'VX VX', 0.6]] }),
+
+  // ----- Tom grooves -----
+  lesson({ id: 't-floor8', pack: T, name: 'Floor tom 8ths', bpm: 76, video: [V.t3, V.t5],
+    tip: 'Right hand on the floor tom instead of the hi-hat. Snare still on 2 and 4.',
+    parts: P, form: [['Toms', 'TF TF TF TF TF TF TF TF', 0.9]] }),
+  lesson({ id: 't-floor16', pack: T, name: 'Floor tom 16th pulse', bpm: 66, video: [V.t3],
+    tip: 'Alternate hands on the floor tom, kick on every beat. Accent the beat, keep the rest low.',
+    parts: { A: { tom3: 'Xmxm .mxm Xmxm .mxm', snare: '.... X... .... X...', kick: 'x... x... x... x...', stick: 'RLRL RLRL RLRL RLRL' } },
+    form: [['Pulse', 'A A A A A A A A', 0.9]] }),
+  lesson({ id: 't-bridge', pack: T, name: 'Tom and snare bridge', bpm: 72, video: [V.t5],
+    tip: 'A syncopated floor tom figure under a plain backbeat.',
+    parts: { A: { tom3: 'x..x ..x. x..x ..x.', snare: '.... x... .... x...', kick: 'x... .... x... ....' } },
+    form: [['Bridge', 'A A A A A A A A', 0.85]] }),
+  lesson({ id: 't-talk', pack: T, name: 'Rack and floor conversation', bpm: 74, video: [V.t5],
+    tip: 'Floor tom asks, rack tom answers.',
+    parts: { A: { tom3: 'x.x. .... x.x. ....', snare: '.... x... .... x...', tom2: '.... ..x. .... ..x.', kick: 'x... .... x... ....' },
+             A2: { tom3: 'x.x. .... x.x. ....', snare: '.... x... .... x...', tom2: '.... ..x. .... ..xx', kick: 'x... .... x... ....' } },
+    form: [['Toms', 'A A A A2 A A A A2', 0.9]] }),
+  lesson({ id: 't-tribal', pack: T, name: 'Tribal 16ths', bpm: 84, video: [V.t3],
+    tip: 'No cymbals at all. Let the toms ring.',
+    parts: { A: { tom3: 'x..x ..x. ..x. .x..', tom1: '.... x... .... x...', snare: '.... .... ..x. ....', kick: 'x... ..x. x... ....' } },
+    form: [['Toms', 'A A A A A A A A']] }),
+  lesson({ id: 't-build', pack: T, name: 'Tom bridge that builds into a chorus', bpm: 72, video: [V.t3, V.bFloor],
+    tip: 'Eight bars of toms that grow from half volume to full, then land on the chorus.',
+    parts: P, form: [['Bridge', 'TF TF TF TF TF TF BT BT', 0.5, 1], ['Chorus', 'BIGc BIG BIG BIG']] }),
+
+  // ----- Builds and dynamics -----
+  lesson({ id: 'b-snare8', pack: B, name: 'Snare 8th-note build', bpm: 76, video: [V.bFix],
+    tip: 'Start softer than feels natural. The loudness bar on the right shows where you should be.',
+    parts: P, form: [['Groove', 'CH CH', 0.8], ['Build', 'B8 B8 B8 B8', 0.35, 1], ['Chorus', 'CHc CH CH CH']] }),
+  lesson({ id: 'b-floor', pack: B, name: 'Floor tom and snare build', bpm: 72, video: [V.bFloor],
+    tip: 'Both hands together, eight bars. Save the last 20 percent for the final bar.',
+    parts: P, form: [['Build', 'BT BT BT BT BT BT BT BT', 0.3, 1], ['Chorus', 'BIGc BIG BIG BIG']] }),
+  lesson({ id: 'b-16', pack: B, name: 'Two-bar 16th-note build', bpm: 72, video: [V.bFix],
+    tip: 'Alternating strokes on the snare, quiet to loud in two bars.',
+    parts: P, form: [['Groove', 'CH CH', 0.8], ['Build', 'B16 B16', 0.35, 1], ['Chorus', 'CHc CH CH CH']] }),
+  lesson({ id: 'b-subdiv', pack: B, name: 'Subdivision build', bpm: 72, video: [V.bFix, V.bFloor],
+    tip: 'The build gets denser as well as louder: quarters, then 8ths, then 16ths.',
+    parts: { Q: { snare: 'x... x... x... x...', tom3: 'x... x... x... x...', kick: 'x... x... x... x...' }, E: P.BT, S16: P.B16, CHc: P.CHc, CH: P.CH },
+    form: [['Build', 'Q E S16 S16', 0.4, 1], ['Chorus', 'CHc CH CH CH']] }),
+  lesson({ id: 'b-whisper', pack: B, name: 'Whisper groove, with sticks', bpm: 72, video: [V.bSoft],
+    tip: 'The whole chart is quiet. Low stick height, same timing. Loud hits are marked down.',
+    parts: P, form: [['Quiet', 'CH CH CH CH CH CH CH CH', 0.42]] }),
+  lesson({ id: 'b-ladder', pack: B, name: 'Dynamics ladder', bpm: 76, video: [V.bSoft, V.bFix],
+    tip: 'One groove at three volumes. Only the height of your sticks changes.',
+    parts: P, form: [['Soft', 'CH CH', 0.45], ['Medium', 'CH CH', 0.72], ['Loud', 'CH CH', 1], ['Medium again', 'CH CH', 0.72], ['Soft again', 'CH CH', 0.45]] }),
+  lesson({ id: 'b-big', pack: B, name: 'The big moment', bpm: 74, video: [V.bBig],
+    tip: 'Build, hold the big chorus without rushing, then drop straight to a quiet verse.',
+    parts: P, form: [['Build', 'BT BT BT B16', 0.4, 1], ['Big chorus', 'BIGc BIG BIG BIG BIGc BIG BIG BIG'], ['Down', 'VX VX VX VX', 0.55]] }),
+  lesson({ id: 'b-swell', pack: B, name: 'Cymbal swell into the downbeat', bpm: 70, video: [V.bFix],
+    tip: 'A soft roll on the crash that grows for one bar, then a clean crash and kick on 1.',
+    parts: { SW: { crash2: 'xxxx xxxx xxxx xxxx', stick: 'RLRL RLRL RLRL RLRL' }, VX: P.VX, CHc: P.CHc, CH: P.CH },
+    form: [['Verse', 'VX VX VX', 0.6], ['Swell', 'SW', 0.25, 0.9], ['Chorus', 'CHc CH CH CH']] }),
+
+  // ----- 6/8 and 3/4 -----
+  lesson({ id: 's-68', pack: S, name: 'Basic 6/8', ts: '6/8', grid: 6, bpm: 54, video: [V.s68, V.s68b],
+    tip: 'Count 1 2 3 4 5 6. Kick on 1, snare on 4. The click plays on 1 and 4.',
+    parts: { A: { hihat: 'Xxx Xxx', snare: '... X..', kick: 'x.. ...' } },
+    form: [['6/8', 'A A A A A A A A', 0.9]] }),
+  lesson({ id: 's-68k', pack: S, name: '6/8 with a kick pickup', ts: '6/8', grid: 6, bpm: 54, video: [V.s68],
+    tip: 'Add a kick on 6 that leads into the next bar.',
+    parts: { A: { hihat: 'Xxx Xxx', snare: '... X..', kick: 'x.. ..x' }, A2: { hihat: 'Xxx Xxx', snare: '... X..', kick: 'x.x ..x' } },
+    form: [['6/8', 'A A A A2 A A A A2', 0.9]] }),
+  lesson({ id: 's-68x', pack: S, name: '6/8 verse with cross-stick', ts: '6/8', grid: 6, bpm: 52, video: [V.s68],
+    tip: 'The quiet version for verses.',
+    parts: { A: { hihat: 'mmm mmm', xs: '... x..', kick: 'x.. ...' } },
+    form: [['Verse', 'A A A A A A A A', 0.75]] }),
+  lesson({ id: 's-6816', pack: S, name: '6/8 with 16th-note hi-hat', ts: '6/8', grid: 12, bpm: 50, video: [V.s68b],
+    tip: 'Two hands on the hi-hat. The right hand moves to the snare on 4.',
+    parts: { A: { hihat: 'Xmxmxm.mxmxm', snare: '......X.....', kick: 'x.........x.', stick: 'RLRLRLRLRLRL' } },
+    form: [['6/8', 'A A A A A A A A', 0.9]] }),
+  lesson({ id: 's-68ride', pack: S, name: '6/8 chorus on the ride', ts: '6/8', grid: 6, bpm: 56, video: [V.s68],
+    tip: 'Crash on the first bar of each phrase, then ride.',
+    parts: { Ac: { crash1: 'X.. ...', ride: '.xx Xxx', snare: '... X..', kick: 'x.. ..x' }, A: { ride: 'Xxx Xxx', snare: '... X..', kick: 'x.. ..x' } },
+    form: [['Chorus', 'Ac A A A Ac A A A']] }),
+  lesson({ id: 's-68fill', pack: S, name: 'Three 6/8 fills', ts: '6/8', grid: 12, bpm: 52, video: [V.s68f],
+    tip: 'Three bars of groove, one bar of fill, and a crash on the way back in.',
+    parts: { G1: { hihat: 'X.x.x...x.x.', snare: '......X.....', kick: 'x...........' },
+             Gc: { crash1: 'X...........', hihat: '..x.x...x.x.', snare: '......X.....', kick: 'x...........' },
+             F1: { hihat: 'x.x.x.......', kick: 'x...........', snare: '......x.x...', tom3: '..........x.' },
+             F2: { hihat: 'x.x.x.......', kick: 'x...........', snare: '......xxx...', tom1: '.........x..', tom2: '..........x.', tom3: '...........x' },
+             F3: { snare: 'xxxxxx......', tom1: '......xx....', tom2: '........xx..', tom3: '..........xx', kick: 'x.....x.....', stick: 'RLRLRLRLRLRL' } },
+    form: [['Fill 1', 'G1 G1 G1 F1'], ['Fill 2', 'Gc G1 G1 F2'], ['Fill 3', 'Gc G1 G1 F3'], ['Land', 'Gc G1']] }),
+  lesson({ id: 's-68build', pack: S, name: '6/8 build', ts: '6/8', grid: 6, bpm: 54, video: [V.s68, V.bFloor],
+    tip: 'Floor tom and snare together on every 8th note, four bars from quiet to full.',
+    parts: { V1: { hihat: 'mmm mmm', xs: '... x..', kick: 'x.. ...' }, BU: { snare: 'xxx xxx', tom3: 'xxx xxx', kick: 'x.. x..' },
+             Ac: { crash1: 'X.. ...', ride: '.xx Xxx', snare: '... X..', kick: 'x.. ..x' }, A: { ride: 'Xxx Xxx', snare: '... X..', kick: 'x.. ..x' } },
+    form: [['Verse', 'V1 V1 V1 V1', 0.7], ['Build', 'BU BU BU BU', 0.35, 1], ['Chorus', 'Ac A A A']] }),
+  lesson({ id: 's-34', pack: S, name: 'Basic 3/4', ts: '3/4', grid: 6, bpm: 96, video: [V.s34],
+    tip: 'Kick on 1, snare on 3. Do not rush beat 2.',
+    parts: { A: { hihat: 'x.x.x.', snare: '....X.', kick: 'x.....' }, A2: { hihat: 'x.x.x.', snare: '....X.', kick: 'x....x' } },
+    form: [['3/4', 'A A A A2 A A A A2', 0.9]] }),
+  lesson({ id: 's-34x', pack: S, name: '3/4 verse, cross-stick on 2 and 3', ts: '3/4', grid: 6, bpm: 92, video: [V.s34],
+    tip: 'The hymn-style waltz pocket.',
+    parts: { A: { hihat: 'm.m.m.', xs: '..x.x.', kick: 'x.....' } },
+    form: [['Verse', 'A A A A A A A A', 0.75]] }),
+  lesson({ id: 's-34ch', pack: S, name: '3/4 chorus on the ride', ts: '3/4', grid: 6, bpm: 96, video: [V.s34],
+    tip: 'Verse into chorus in three.',
+    parts: { V1: { hihat: 'm.m.m.', xs: '..x.x.', kick: 'x.....' }, Ac: { crash1: 'X.....', ride: '..x.x.', snare: '....X.', kick: 'x....x' }, A: { ride: 'x.x.x.', snare: '....X.', kick: 'x....x' } },
+    form: [['Verse', 'V1 V1 V1 V1', 0.7], ['Chorus', 'Ac A A A Ac A A A']] }),
+  lesson({ id: 's-128', pack: S, name: 'Slow 12/8 ballad', ts: '12/8', grid: 12, bpm: 52, video: [V.s68b],
+    tip: 'Four big beats, each split in three. Snare on 2 and 4.',
+    parts: { A: { hihat: 'Xxx Xxx Xxx Xxx', snare: '... X.. ... X..', kick: 'x.. ..x x.. ...' } },
+    form: [['12/8', 'A A A A A A A A', 0.9]] }),
+
+  // ----- CCM kit exercises -----
+  lesson({ id: 'c-ghost1', pack: C, name: 'Ghost notes, first step', bpm: 70, video: [V.ghost],
+    tip: 'Small gems are ghost notes: barely lift the stick. The backbeat stays loud.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.... X..o .... X...', kick: 'x... .... x.x. ....' } },
+    form: [['Ghosts', 'A A A A A A A A']] }),
+  lesson({ id: 'c-ghost2', pack: C, name: 'Ghost notes between the backbeats', bpm: 70, video: [V.ghost],
+    tip: 'More ghosts, same loud 2 and 4. Dynamics scoring will tell you if the ghosts creep up.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x.x.', snare: '.o.. X..o .o.. X..o', kick: 'x... .... x.x. ....' } },
+    form: [['Ghosts', 'A A A A A A A A']] }),
+  lesson({ id: 'c-open', pack: C, name: 'Open hi-hat on the "and" of 4', bpm: 78, video: [V.parts],
+    tip: 'Hollow hi-hat gems are open. Close it with your foot on the next downbeat.',
+    parts: { A: { hihat: 'x.x. x.x. x.x. x...', hho: '.... .... .... ..x.', snare: '.... X... .... X...', kick: 'x... ..x. x... ....' } },
+    form: [['Groove', 'A A A A A A A A']] }),
+  lesson({ id: 'c-fills', pack: C, name: 'Fills that land on 1', bpm: 76, video: [V.parts, V.new7],
+    tip: 'A one-beat fill, a two-beat fill and a full bar. Each one ends with a crash and kick exactly on 1.',
+    parts: P, form: [['One beat', 'CH CH CH F1'], ['Two beats', 'CHc CH CH F2'], ['Full bar', 'CHc CH CH F4'], ['Land', 'CHc CH']] }),
+  lesson({ id: 'c-trans', pack: C, name: 'Verse to chorus transition', bpm: 74, video: [V.new7, V.parts],
+    tip: 'Change sound, volume and cymbal in one bar without changing tempo.',
+    parts: { VX: P.VX, CH: P.CH, CHc: P.CHc,
+             TR: { hihat: 'm.m. m.m. .... ....', xs: '.... x... .... ....', snare: '.... .... x.x. xxxx', kick: 'x... .... x... x...' } },
+    form: [['Verse', 'VX VX VX TR', 0.7], ['Chorus', 'CHc CH CH CH'], ['Verse 2', 'VX VX VX TR', 0.7], ['Chorus 2', 'CHc CH CH CH']] }),
+  lesson({ id: 'c-foot', pack: C, name: 'Ride with hi-hat foot on 2 and 4', bpm: 80, video: [V.parts],
+    tip: 'The short yellow bar is the hi-hat pedal. It keeps time when your hand is on the ride.',
+    parts: { A: { ride: 'x.x. x.x. x.x. x.x.', hhp: '.... x... .... x...', snare: '.... X... .... X...', kick: 'x... ..x. x... ....' } },
+    form: [['Ride', 'A A A A A A A A']] }),
+  lesson({ id: 'c-para', pack: C, name: 'Paradiddle groove', bpm: 68, video: [V.para],
+    tip: 'A single paradiddle split between hi-hat (right) and snare (left). Only beats 2 and 4 are loud.',
+    parts: { A: { hihat: 'x.xx .x.. x.xx .x..', snare: '.o.. X.oo .o.. X.oo', kick: 'x... .... x... ....', stick: 'RLRR LRLL RLRR LRLL' } },
+    form: [['Paradiddle', 'A A A A A A A A']] }),
+  lesson({ id: 'c-around', pack: C, name: 'Singles around the kit', bpm: 72, video: [V.new7],
+    tip: 'Groove, then single strokes from snare down to floor tom, then land.',
+    parts: { CH: P.CH, CHc: P.CHc, F4: Object.assign({ stick: 'RLRL RLRL RLRL RLRL' }, P.F4) },
+    form: [['Round 1', 'CH CH CH F4'], ['Round 2', 'CHc CH CH F4'], ['Land', 'CHc CH']] }),
+  lesson({ id: 'c-linear', pack: C, name: 'Hands and kick fill', bpm: 70, video: [V.parts],
+    tip: 'Snare, floor tom, kick, one after another. Nothing lands together.',
+    parts: { CH: P.CH, CHc: P.CHc, LF: { snare: 'x..x ..x. .x.. x..x', tom3: '.x.. x..x ..x. .x..', kick: '..x. .x.. x..x ..x.' } },
+    form: [['Round 1', 'CH CH CH LF'], ['Round 2', 'CHc CH CH LF'], ['Land', 'CHc CH']] }),
+  lesson({ id: 'c-song', pack: C, name: 'Sunday run-through', bpm: 74, video: [V.new7, V.g90],
+    tip: 'An original chart in a typical worship song shape. Use the Practice menu to loop one section.',
+    parts: P, form: [['Intro', 'VX VX', 0.6], ['Verse', 'VX VX VX VX', 0.68], ['Pre-chorus', 'B8 B8', 0.45, 1], ['Chorus', 'CHc CH CH F1'],
+      ['Verse 2', 'CHc CH CH CH', 0.75], ['Chorus 2', 'CHc CH CH CH'], ['Bridge', 'TF TF TF TF', 0.5, 0.8], ['Bridge build', 'BT BT BT B16', 0.8, 1],
+      ['Big chorus', 'BIGc BIG BIG BIG BIGc BIG BIG BIG'], ['Outro', 'VX VX', 0.5]] }),
+
+  // ----- The 40 PAS rudiments -----
+  rudiment(1, 'Single Stroke Roll', 'Rolls', 16, 'R L', 90),
+  rudiment(2, 'Single Stroke Four', 'Rolls', 12, 'R L R >L - - L R L >R - -', 80),
+  rudiment(3, 'Single Stroke Seven', 'Rolls', 24, 'R L R L R L >R - - - - - L R L R L R >L - - - - -', 60),
+  rudiment(4, 'Multiple Bounce Roll', 'Rolls', 16, 'zR zL', 70),
+  rudiment(5, 'Triple Stroke Roll', 'Rolls', 12, 'R R R L L L', 80),
+  rudiment(6, 'Double Stroke Open Roll', 'Rolls', 16, 'R R L L', 90),
+  rudiment(7, 'Five Stroke Roll', 'Rolls', 32, 'R R L L >R - - - L L R R >L - - -', 70),
+  rudiment(8, 'Six Stroke Roll', 'Rolls', 32, '>R - L L R R >L -', 70),
+  rudiment(9, 'Seven Stroke Roll', 'Rolls', 32, 'R R L L R R >L - L L R R L L >R -', 70),
+  rudiment(10, 'Nine Stroke Roll', 'Rolls', 32, 'R R L L R R L L >R - - - - - - - L L R R L L R R >L - - - - - - -', 70),
+  rudiment(11, 'Ten Stroke Roll', 'Rolls', 32, 'R R L L R R L L >R - >L - - - - -', 70),
+  rudiment(12, 'Eleven Stroke Roll', 'Rolls', 32, 'R R L L R R L L R R >L - - - - - L L R R L L R R L L >R - - - - -', 70),
+  rudiment(13, 'Thirteen Stroke Roll', 'Rolls', 32, 'R R L L R R L L R R L L >R - - - L L R R L L R R L L R R >L - - -', 70),
+  rudiment(14, 'Fifteen Stroke Roll', 'Rolls', 32, 'R R L L R R L L R R L L R R >L - L L R R L L R R L L R R L L >R -', 70),
+  rudiment(15, 'Seventeen Stroke Roll', 'Rolls', 32, 'R R L L R R L L R R L L R R L L >R - - - - - - - - - - - - - - - L L R R L L R R L L R R L L R R >L - - - - - - - - - - - - - - -', 70),
+  rudiment(16, 'Single Paradiddle', 'Paradiddles', 16, '>R L R R >L R L L', 80, 4, [V.para]),
+  rudiment(17, 'Double Paradiddle', 'Paradiddles', 12, '>R L R L R R >L R L R L L', 80),
+  rudiment(18, 'Triple Paradiddle', 'Paradiddles', 16, '>R L R L R L R R >L R L R L R L L', 90),
+  rudiment(19, 'Single Paradiddle-diddle', 'Paradiddles', 12, '>R L R R L L', 80, 4, [V.pdd]),
+  rudiment(20, 'Flam', 'Flams', 8, 'f>R - f>L -', 80),
+  rudiment(21, 'Flam Accent', 'Flams', 12, 'f>R L R f>L R L', 70),
+  rudiment(22, 'Flam Tap', 'Flams', 16, 'f>R R f>L L', 66),
+  rudiment(23, 'Flamacue', 'Flams', 16, 'fR >L R L fR - - - fL >R L R fL - - -', 70),
+  rudiment(24, 'Flam Paradiddle', 'Flams', 16, 'f>R L R R f>L R L L', 70, 4, [V.flamp]),
+  rudiment(25, 'Single Flammed Mill', 'Flams', 16, 'f>R R L R f>L L R L', 64),
+  rudiment(26, 'Flam Paradiddle-diddle', 'Flams', 12, 'f>R L R R L L f>L R L L R R', 70),
+  rudiment(27, 'Pataflafla', 'Flams', 16, 'f>R L R f>L', 58),
+  rudiment(28, 'Swiss Army Triplet', 'Flams', 12, 'f>R R L', 70),
+  rudiment(29, 'Inverted Flam Tap', 'Flams', 16, 'f>R L f>L R', 58),
+  rudiment(30, 'Flam Drag', 'Flams', 24, 'f>R - L L R - f>L - R R L -', 60),
+  rudiment(31, 'Drag', 'Drags', 8, 'dR - dL -', 80),
+  rudiment(32, 'Single Drag Tap', 'Drags', 8, 'dR >L dL >R', 70),
+  rudiment(33, 'Double Drag Tap', 'Drags', 12, 'dR dR >L dL dL >R', 60),
+  rudiment(34, 'Lesson 25', 'Drags', 16, 'dR L >R -', 70),
+  rudiment(35, 'Single Dragadiddle', 'Drags', 16, '2>R L R R 2>L R L L', 70),
+  rudiment(36, 'Drag Paradiddle #1', 'Drags', 12, '>R - dR L R R >L - dL R L L', 66),
+  rudiment(37, 'Drag Paradiddle #2', 'Drags', 16, '>R - dR - dR L R R >L - dL - dL R L L', 66),
+  rudiment(38, 'Single Ratamacue', 'Drags', 12, 'dR L R >L - - dL R L >R - -', 70),
+  rudiment(39, 'Double Ratamacue', 'Drags', 12, 'dR - dR L R >L dL - dL R L >R', 60),
+  rudiment(40, 'Triple Ratamacue', 'Drags', 16, 'dR - dR - dR L R >L dL - dL - dL R L >R', 60),
+];
+
+// ---------- Library of the player's own charts ----------
+const CHARTS_KEY = 'drumhero.charts.v1';
+let userCharts = store.get(CHARTS_KEY, []);
+const saveCharts = () => store.set(CHARTS_KEY, userCharts);
+const allCharts = () => [...LESSONS, ...userCharts];
+const chartById = id => allCharts().find(c => c.id === id);
+const newId = () => 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+
+// ---------- Timing ----------
+// Returns a function that turns a position in clicks into milliseconds at the chart's own tempo.
+function timeMap(chart) {
+  const tm = (chart.tempo && chart.tempo.length ? chart.tempo : [{ p: 0, bpm: chart.bpm }]).slice().sort((a, b) => a.p - b.p);
+  const seg = []; let t = 0;
+  tm.forEach((s, i) => { if (i) t += (s.p - tm[i - 1].p) * 60000 / tm[i - 1].bpm; seg.push({ p: s.p, t, bpm: s.bpm }); });
+  return p => { let s = seg[0]; for (const x of seg) { if (x.p <= p) s = x; else break; } return s.t + (p - s.p) * 60000 / s.bpm; };
+}
+const sectionAt = (chart, bar) => { let k = -1; chart.sections.forEach((s, i) => { if (s.bar <= bar) k = i; }); return k; };
+
+// Turn a chart (or a bar range of it, repeated) into timed notes for one run.
+function buildRun(chart, opt) {
+  const ms = timeMap(chart), rate = opt.bpm / chart.bpm, pl = chart.pulses;
+  const from = opt.from || 0, to = opt.to == null ? chart.bars : opt.to, reps = opt.repeats || 1;
+  const p0 = from * pl, p1 = to * pl, t0 = ms(p0), span = ms(p1) - t0;
+  const run = { chart, rate, from, to, reps, t0, span, notes: [], beats: [], marks: [], secNames: chart.sections.map(s => s.name) };
+  const eps = 1e-6;
+  for (let r = 0; r < reps; r++) {
+    const off = r * span;
+    for (const n of chart.notes) {
+      if (n.p < p0 - eps || n.p >= p1 - eps) continue;
+      run.notes.push({ t: (ms(n.p) - t0 + off) / rate - (n.lead || 0), pad: n.pad, v: n.v || 90, art: n.art, hand: n.hand, grace: n.grace,
+        sec: sectionAt(chart, Math.floor((n.p + eps) / pl)), judged: null });
+    }
+    for (let b = from; b < to; b++) {
+      for (let j = 0; j < pl; j++) run.beats.push({ t: (ms(b * pl + j) - t0 + off) / rate, bar: j === 0 });
+      chart.sections.forEach((s, i) => { if (s.bar === b || (b === from && sectionAt(chart, b) === i)) run.marks.push({ t: (ms(b * pl) - t0 + off) / rate, name: s.name, sec: i }); });
+    }
+  }
+  run.notes.sort((a, b) => a.t - b.t);
+  run.end = reps * span / rate;
+  run.beatMs = (ms(p0 + 1) - t0) / rate;
+  return run;
+}
+
+// ===================== Play: settings, game loop, highway, results =====================
+const LANES = ['hihat', 'snare', 'crash1', 'tom1', 'tom2', 'tom3', 'crash2', 'ride'];
+const PREF_KEY = 'drumhero.play.v2';
+let prefs = Object.assign({ chart: 'g-verse', bpmBy: {}, speed: 1, latency: 0, backing: 'synth', midiOut: '', backVol: 80, audVol: 80, padSounds: false, padForward: false, dyn: 28, click: true },
+  (({ latency, backing, midiOut, backVol, padSounds, padForward }) => JSON.parse(JSON.stringify({ latency, backing, midiOut, backVol, padSounds, padForward })))(store.get('drumhero.play.v1', {})),
+  store.get(PREF_KEY, {}));
+const savePrefs = () => store.set(PREF_KEY, prefs);
+const LOG_KEY = 'drumhero.log.v1';
+let runLog = store.get(LOG_KEY, []);
+
+const bpmIn = $('bpm'), speedIn = $('speed'), latIn = $('latency'), clickIn = $('click'), backingSel = $('backing'), backVolIn = $('backVol'), audVolIn = $('audVol');
+speedIn.value = prefs.speed; latIn.value = prefs.latency; clickIn.checked = prefs.click; backingSel.value = prefs.backing;
+backVolIn.value = prefs.backVol; audVolIn.value = prefs.audVol; $('padSounds').checked = prefs.padSounds; $('padForward').checked = prefs.padForward; $('dyn').value = prefs.dyn;
+$('midiOutField').hidden = prefs.backing !== 'midi';
+
+let cur = null;                 // the chart loaded in the Play view
+const songAudio = new Audio(); songAudio.preload = 'auto';
+let audioUrl = null, audLeadMemo = 0.06;
+
+function syncLabels() {
+  if (cur) {
+    const pct = Math.round(bpmIn.value / cur.bpm * 100);
+    $('bpmLabel').textContent = `${bpmIn.value} BPM (${pct}%)`;
+    prefs.bpmBy[cur.id] = +bpmIn.value;
+  }
+  $('speedLabel').textContent = (+speedIn.value).toFixed(1) + 'x';
+  $('latLabel').textContent = latIn.value;
+  $('backVolLabel').textContent = backVolIn.value;
+  $('audVolLabel').textContent = audVolIn.value;
+  songAudio.volume = audVolIn.value / 100;
+  Object.assign(prefs, { speed: +speedIn.value, latency: +latIn.value, click: clickIn.checked, backing: backingSel.value, backVol: +backVolIn.value,
+    audVol: +audVolIn.value, padSounds: $('padSounds').checked, padForward: $('padForward').checked, dyn: +$('dyn').value });
+  savePrefs();
+}
+for (const i of [bpmIn, speedIn, latIn, backVolIn, audVolIn]) i.oninput = syncLabels;
+for (const i of [clickIn, $('dyn')]) i.onchange = syncLabels;
+function syncBackingUi() {
+  $('midiOutField').hidden = backingSel.value !== 'midi';
+  if (backingSel.value === 'midi' && !midiAccess) connect();
+  if (backingSel.value !== 'off' || $('padSounds').checked) ensureAudio();
+  syncLabels();
+}
+backingSel.onchange = syncBackingUi;
+$('padSounds').onchange = syncBackingUi;
+$('padForward').onchange = () => { if (!midiAccess) connect(); syncLabels(); };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vidLinks = vs => (vs || []).map(v => `<a href="${esc(v[2])}" target="_blank" rel="noopener">${esc(v[0])}</a> (${esc(v[1])})`).join(' · ');
+
+async function loadChart(id) {
+  const c = chartById(id) || LESSONS[0];
+  stopGame(false);
+  cur = c; prefs.chart = c.id;
+  const r = $('range'); r.innerHTML = '';
+  r.add(new Option('Whole chart', 'all'));
+  if (c.sections.length > 1) c.sections.forEach((s, i) => r.add(new Option(`Only: ${s.name}`, i)));
+  const lo = Math.max(30, Math.round(c.bpm * 0.4)), hi = Math.min(260, Math.round(c.bpm * 1.3));
+  bpmIn.min = lo; bpmIn.max = hi;
+  bpmIn.value = Math.max(lo, Math.min(hi, prefs.bpmBy[c.id] || c.bpm));
+  $('chartInfo').innerHTML = `<b>${esc(c.title)}</b>${esc(c.pack || 'My songs')} · ${c.ts} · ${Math.round(c.bpm)} BPM · ${c.bars} bars` +
+    (c.tip ? `<br>${esc(c.tip)}` : '') + (c.video && c.video.length ? `<br>Watch first: ${vidLinks(c.video)}` : '');
+  $('audioField').hidden = true;
+  if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+  songAudio.removeAttribute('src');
+  if (c.audioName) {
+    try {
+      const blob = await idbGet('audio:' + c.id);
+      if (blob && cur === c) { audioUrl = URL.createObjectURL(blob); songAudio.src = audioUrl; $('audioField').hidden = false; }
+    } catch (e) {}
+  }
+  syncLabels();
+  if (!$('playView').hidden) { sizeCanvas(); drawIdle(); }
+}
+
+// ---------- Game state ----------
+const WIN = { perfect: 35, good: 75, ok: 120 };   // ms either side of the note
+const POINTS = { perfect: 100, good: 70, ok: 40 };
+let game = null;
+const multiplier = streak => Math.min(4, 1 + Math.floor(streak / 10));
+
+function startGame(o = {}) {
+  stopGame(false);
+  document.activeElement && document.activeElement.blur();
+  $('results').hidden = true;
+  ensureAudio();
+  const chart = o.chart || cur;
+  if (!chart) return;
+  let from = 0, to = chart.bars;
+  const rv = $('range').value;
+  if (!o.chart && rv !== 'all') { const i = +rv; from = chart.sections[i].bar; to = i + 1 < chart.sections.length ? chart.sections[i + 1].bar : chart.bars; }
+  const run = buildRun(chart, { from, to, repeats: o.chart ? 1 : +$('repeat').value, bpm: o.chart ? chart.bpm : +bpmIn.value });
+  const countBeats = Math.max(2, Math.round(chart.pulses));
+  game = Object.assign(run, {
+    calib: !!o.calib, bpm: o.chart ? chart.bpm : +bpmIn.value, countBeats,
+    start: performance.now() + run.beatMs * countBeats + 300,
+    score: 0, streak: 0, best: 0, extra: 0, nextClick: 0, nextNote: 0, missPtr: 0, firstVis: 0,
+    flashes: {}, popups: [], stats: {}, level: 0, levelAt: 0, lastSeek: 0, audLead: audLeadMemo,
+    dynTol: o.calib ? 0 : +$('dyn').value, lat: o.calib ? 0 : prefs.latency,
+    whole: from === 0 && to === chart.bars, rangeName: rv === 'all' || o.chart ? 'all' : chart.sections[+rv].name,
+    useAudio: !o.calib && !!chart.audioName && !!songAudio.src,
+  });
+  game.clicks = [];
+  for (let k = countBeats; k >= 1; k--) game.clicks.push({ t: -k * run.beatMs, bar: k === countBeats, pre: true });
+  game.clicks.push(...run.beats);
+  for (const id of [...LANES, 'kick', 'hhpedal']) game.stats[id] = { hits: 0, misses: 0, offsets: [] };
+  updateHud();
+  requestAnimationFrame(frame);
+}
+function stopGame(showResults) {
+  if (!game) return;
+  const g = game; game = null;
+  songAudio.pause(); audLeadMemo = g.audLead;
+  $('sectionTag').textContent = '';
+  if (showResults) renderResults(g); else drawIdle();
+}
+
+window.addEventListener('drumhit', e => {
+  const g = game;
+  if (!g) return;
+  const { pad, art, velocity, time } = e.detail;
+  if (!pad) return;
+  const t = time - g.start - g.lat;
+  let best = null;
+  for (let i = g.missPtr; i < g.notes.length; i++) {
+    const n = g.notes[i];
+    if (n.t - t > WIN.ok) break;
+    if (n.judged || n.pad !== pad) continue;
+    const a = Math.abs(n.t - t);
+    if (a <= WIN.ok && (!best || a < Math.abs(best.t - t))) best = n;
+  }
+  g.flashes[pad] = performance.now();
+  g.level = g.levelAt && performance.now() - g.levelAt < 1500 ? g.level * 0.55 + velocity * 0.45 : velocity;
+  g.levelAt = performance.now();
+  if (!best) { g.extra++; return; }
+  const off = t - best.t, a = Math.abs(off);
+  const grade = a <= WIN.perfect ? 'perfect' : a <= WIN.good ? 'good' : 'ok';
+  best.judged = grade; best.off = off; best.vel = velocity;
+  const special = x => x === 'xstick' || x === 'open' || x === 'bell';
+  if (special(best.art)) best.artOk = art === best.art; else if (special(art)) best.artOk = false;
+  let dyn = 'ok';
+  if (g.dynTol && !best.grace) { const d = velocity - best.v; dyn = d > g.dynTol ? 'loud' : d < -g.dynTol ? 'soft' : 'ok'; }
+  best.dyn = dyn;
+  g.streak++; g.best = Math.max(g.best, g.streak);
+  g.score += Math.round(POINTS[grade] * multiplier(g.streak) * (dyn === 'ok' ? 1 : 0.6));
+  const s = g.stats[pad]; s.hits++; s.offsets.push(off);
+  const word = dyn === 'loud' ? 'Too loud' : dyn === 'soft' ? 'Too soft' : grade === 'perfect' ? 'Perfect' : off < 0 ? 'Early' : 'Late';
+  g.popups.push({ pad, word, grade: dyn === 'ok' ? grade : 'dyn', at: performance.now() });
+  updateHud(word);
+});
+
+function updateHud(word) {
+  const g = game;
+  $('score').textContent = g ? g.score.toLocaleString() : 0;
+  $('combo').textContent = 'Streak ' + (g ? g.streak : 0);
+  $('mult').textContent = 'x' + multiplier(g ? g.streak : 0);
+  if (word !== undefined) $('judge').textContent = word;
+}
+
+// ---------- Drawing the highway ----------
+const cv = $('highway'), cx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function sizeCanvas() {
+  dpr = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', () => { if (!$('playView').hidden) { sizeCanvas(); if (!game) drawIdle(); } });
+function laneGeom() {
+  const hw = Math.min(W - 76, 760), left = (W - hw) / 2 - 14, lw = hw / LANES.length;
+  return { left, lw, hw, hitY: H - 70 };
+}
+function gem(n, x, y, lw) {
+  const color = cssColor(n.pad === 'hhpedal' ? 'hihat' : n.pad);
+  const k = n.grace ? 0.45 : n.v < 55 ? 0.62 : n.v > 108 ? 1.18 : 1;
+  const hollow = n.art === 'open' || n.art === 'xstick';
+  cx.fillStyle = color; cx.strokeStyle = color; cx.lineWidth = 3;
+  if (n.pad === 'hhpedal') { cx.fillRect(x - lw * 0.2, y - 3, lw * 0.4, 6); return; }
+  if (padInfo(n.pad).cym) {
+    const s = Math.min(lw * 0.32, 22) * k;
+    cx.beginPath(); cx.moveTo(x, y - s); cx.lineTo(x + s * 1.3, y); cx.lineTo(x, y + s); cx.lineTo(x - s * 1.3, y); cx.closePath();
+    if (hollow) { cx.globalAlpha *= 0.25; cx.fill(); cx.globalAlpha /= 0.25; cx.stroke(); } else cx.fill();
+    if (n.v > 108 && !hollow) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke(); }
+    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.beginPath(); cx.arc(x, y, n.art === 'bell' ? 7 : 3, 0, 7); cx.fill();
+  } else {
+    const w = lw * 0.74 * (n.grace ? 0.5 : k < 1 ? 0.7 : 1), h = 16 * k;
+    cx.beginPath(); cx.roundRect(x - w / 2, y - h / 2, w, h, Math.min(8, h / 2));
+    if (hollow) { cx.globalAlpha *= 0.25; cx.fill(); cx.globalAlpha /= 0.25; cx.stroke(); } else cx.fill();
+    if (n.v > 108 && !hollow) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke(); }
+    const label = n.art === 'xstick' ? '×' : n.art === 'buzz' ? (n.hand || '') + 'z' : n.hand || '';
+    if (label && !n.grace) {
+      cx.fillStyle = hollow ? '#fff' : n.hand === 'L' ? '#fff' : '#1a0507';
+      cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(label, x, y + 1); cx.textBaseline = 'alphabetic';
+    }
+  }
+}
+function drawBoard(songT, g) {
+  const { left, lw, hw, hitY } = laneGeom();
+  cx.clearRect(0, 0, W, H);
+  LANES.forEach((id, i) => {
+    const x = left + i * lw;
+    cx.fillStyle = i % 2 ? '#10131a' : '#0c0f15';
+    cx.fillRect(x, 0, lw, H);
+    const flash = g && g.flashes[id] && performance.now() - g.flashes[id] < 120;
+    cx.globalAlpha = flash ? 0.9 : 0.35;
+    cx.fillStyle = cssColor(id);
+    cx.fillRect(x + 4, hitY - 6, lw - 8, 12);
+    cx.globalAlpha = 1;
+    cx.fillStyle = '#8a91a3'; cx.font = '600 12px system-ui'; cx.textAlign = 'center';
+    cx.fillText(padInfo(id).name, x + lw / 2, H - 22);
+  });
+  const kflash = g && g.flashes.kick && performance.now() - g.flashes.kick < 120;
+  cx.fillStyle = cssColor('kick'); cx.globalAlpha = kflash ? 1 : 0.5;
+  cx.fillRect(left, hitY + 12, hw, 4); cx.globalAlpha = 1;
+  // Loudness bar
+  const mx = left + hw + 14, mh = hitY - 60, my = 50;
+  cx.fillStyle = '#171a22'; cx.fillRect(mx, my, 14, mh);
+  cx.fillStyle = '#5a6172'; cx.font = '600 10px system-ui'; cx.textAlign = 'center';
+  cx.fillText('LOUD', mx + 7, my - 8); cx.fillText('SOFT', mx + 7, my + mh + 14);
+  if (!g) return;
+
+  const pxPerMs = (H * 0.85) / (1800 / prefs.speed);
+  const yOf = t => hitY - (t - songT) * pxPerMs;
+  for (const b of g.beats) {
+    const y = yOf(b.t);
+    if (y < 0) break;
+    if (y > hitY) continue;
+    cx.fillStyle = b.bar ? '#3a4152' : '#1b1f28';
+    cx.fillRect(left, y, hw, b.bar ? 2 : 1);
+  }
+  for (const m of g.marks) {
+    const y = yOf(m.t);
+    if (y < 0) break;
+    if (y > hitY) continue;
+    cx.fillStyle = '#e8eaf0'; cx.fillRect(left, y - 1, hw, 3);
+    cx.font = '700 12px system-ui'; cx.textAlign = 'left';
+    cx.fillText(m.name.toUpperCase(), left + 6, y - 6);
+  }
+  // Notes: kick bars first so the other gems draw on top of them.
+  while (g.firstVis < g.notes.length && yOf(g.notes[g.firstVis].t) > H + 40) g.firstVis++;
+  let tv = 0, tn = 0;
+  for (let pass = 0; pass < 2; pass++) for (let i = g.firstVis; i < g.notes.length; i++) {
+    const n = g.notes[i];
+    const y = yOf(n.t);
+    if (y < -20) break;
+    if (pass === 0 && !n.grace && Math.abs(n.t - songT) < g.beatMs) { tv += n.v; tn++; }
+    if ((n.pad === 'kick') !== (pass === 0)) continue;
+    if (n.judged && n.judged !== 'miss') continue;
+    cx.globalAlpha = n.judged === 'miss' ? 0.25 : 1;
+    if (n.pad === 'kick') {
+      const h = n.v < 55 ? 5 : n.v > 108 ? 11 : 8;
+      cx.fillStyle = cssColor('kick'); cx.fillRect(left + 2, y - h / 2, hw - 4, h);
+    } else {
+      const lane = n.pad === 'hhpedal' ? 'hihat' : n.pad;
+      gem(n, left + LANES.indexOf(lane) * lw + lw / 2, y + (n.pad === 'hhpedal' ? 12 : 0), lw);
+    }
+    cx.globalAlpha = 1;
+  }
+  // Loudness bar: white line is the chart's target, the fill is the player.
+  if (tn) g.target = tv / tn;
+  if (g.target) { cx.fillStyle = '#fff'; cx.fillRect(mx - 4, my + mh * (1 - g.target / 127) - 1, 22, 3); }
+  const now = performance.now();
+  if (g.levelAt && now - g.levelAt < 1500) {
+    const lv = g.level, ok = !g.dynTol || !g.target || Math.abs(lv - g.target) <= g.dynTol;
+    cx.fillStyle = ok ? '#22c55e' : '#ff8a1f';
+    cx.fillRect(mx + 2, my + mh * (1 - lv / 127), 10, mh * lv / 127);
+  }
+  g.popups = g.popups.filter(p => now - p.at < 450);
+  for (const p of g.popups) {
+    const i = LANES.indexOf(p.pad === 'hhpedal' ? 'hihat' : p.pad);
+    const x = i < 0 ? left + hw / 2 : left + i * lw + lw / 2;
+    cx.globalAlpha = 1 - (now - p.at) / 450;
+    cx.fillStyle = p.grade === 'dyn' ? '#ffb36b' : p.grade === 'perfect' ? '#ffffff' : p.grade === 'good' ? '#c9d1e3' : '#8a91a3';
+    cx.font = '700 14px system-ui'; cx.textAlign = 'center';
+    cx.fillText(p.word, x, hitY - 26 - (now - p.at) / 12);
+    cx.globalAlpha = 1;
+  }
+  if (songT < 0) {
+    const n = Math.ceil(-songT / g.beatMs);
+    if (n <= g.countBeats) { cx.fillStyle = '#e8eaf0'; cx.font = '800 72px system-ui'; cx.textAlign = 'center'; cx.fillText(n, left + hw / 2, H / 2); }
+  }
+}
+function drawIdle() {
+  if (!W) sizeCanvas();
+  drawBoard(0, null);
+  const { left, hw } = laneGeom();
+  cx.fillStyle = '#e8eaf0'; cx.font = '700 22px system-ui'; cx.textAlign = 'center';
+  cx.fillText(cur ? cur.title : 'Pick a lesson', left + hw / 2, H / 2 - 10);
+  cx.fillStyle = '#8a91a3'; cx.font = '14px system-ui';
+  cx.fillText('Press Start. Drums are bars, cymbals are diamonds, the orange line is the kick.', left + hw / 2, H / 2 + 18);
+}
+
+function playBacking(n, perfTime) {
+  const vel = Math.max(1, Math.round(n.v * backVolIn.value / 100));
+  if (backingSel.value === 'synth') {
+    drumSound(n.pad, vel, actx.currentTime + Math.max(0, perfTime - performance.now()) / 1000, n.art);
+  } else if (backingSel.value === 'midi' && midiOut) {
+    const note = gmNote(n.pad, n.art);
+    midiOut.send([0x90 | MIDI_CH, note, Math.min(127, vel)], perfTime);
+    midiOut.send([0x80 | MIDI_CH, note, 0], perfTime + 80);
+  }
+}
+
+function frame() {
+  const g = game;
+  if (!g) return;
+  const now = performance.now();
+  const songT = now - g.start;
+  while (g.nextClick < g.clicks.length && g.clicks[g.nextClick].t < songT + 120) {
+    const c = g.clicks[g.nextClick++];
+    if (clickIn.checked || c.pre || g.calib) clickAt(actx.currentTime + Math.max(0, g.start + c.t - now) / 1000, c.bar);
+  }
+  while (g.nextNote < g.notes.length && g.notes[g.nextNote].t < songT + 120) {
+    if (backingSel.value !== 'off' && !g.calib) playBacking(g.notes[g.nextNote], g.start + g.notes[g.nextNote].t);
+    g.nextNote++;
+  }
+  // The song's own audio follows the game clock, and is nudged back if it drifts.
+  if (g.useAudio && songT >= 0 && songT < g.end) {
+    const want = (g.t0 + (songT * g.rate) % g.span + (g.chart.audioOffset || 0)) / 1000;
+    if (want >= 0) {
+      // Seeking and starting audio takes a moment, so aim slightly ahead and learn how far.
+      const err = songAudio.currentTime - want;
+      if (songAudio.paused) { songAudio.playbackRate = g.rate; songAudio.currentTime = want + g.audLead; songAudio.play().catch(() => {}); g.lastSeek = now; }
+      else if (Math.abs(err) > 0.03 && now - g.lastSeek > 600) {
+        g.audLead = Math.max(0, Math.min(0.4, g.audLead - err)); songAudio.currentTime = want + g.audLead; g.lastSeek = now;
+      }
+    }
+  }
+  while (g.missPtr < g.notes.length && g.notes[g.missPtr].t < songT - WIN.ok - g.lat) {
+    const n = g.notes[g.missPtr++];
+    if (n.judged) continue;
+    if (n.grace) { n.judged = 'skip'; continue; }
+    n.judged = 'miss'; g.streak = 0; g.stats[n.pad].misses++;
+    updateHud('Miss');
+  }
+  // Section name and what is coming next.
+  let curM = null, nextM = null;
+  for (const m of g.marks) { if (m.t <= songT + 1) curM = m; else { nextM = m; break; } }
+  const soon = nextM && nextM.t - songT < g.beatMs * g.chart.pulses * 2;
+  const tag = (curM ? esc(curM.name) : '') + (soon ? `<small>next: ${esc(nextM.name)}</small>` : '');
+  if (g._tag !== tag) { $('sectionTag').innerHTML = tag; g._tag = tag; }
+  drawBoard(songT, g);
+  if (songT > g.end + 1200) { stopGame(true); return; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Results ----------
+const median = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+const starsFor = eff => eff >= 98 ? 5 : eff >= 92 ? 4 : eff >= 80 ? 3 : eff >= 65 ? 2 : 1;
+function summarize(notes, dynOn) {
+  const sc = notes.filter(n => !n.grace);
+  const hit = sc.filter(n => n.judged && n.judged !== 'miss');
+  const dynOk = hit.filter(n => n.dyn === 'ok').length;
+  const pct = sc.length ? Math.round(hit.length / sc.length * 100) : 0;
+  const dyn = hit.length ? Math.round(dynOk / hit.length * 100) : 0;
+  return { n: sc.length, hit: hit.length, pct, dyn, eff: dynOn ? Math.round(pct * (0.75 + 0.25 * dyn / 100)) : pct };
+}
+function renderResults(g) {
+  if (g.calib) return renderCalib(g);
+  const dynOn = g.dynTol > 0;
+  const sum = summarize(g.notes, dynOn);
+  const count = k => g.notes.filter(n => !n.grace && n.judged === k).length;
+  const stars = starsFor(sum.eff);
+  const hitNotes = g.notes.filter(n => n.off != null);
+  const loud = hitNotes.filter(n => n.dyn === 'loud').length, soft = hitNotes.filter(n => n.dyn === 'soft').length;
+  const wrongArt = hitNotes.filter(n => n.artOk === false).length;
+  const graces = g.notes.filter(n => n.grace), gotGrace = graces.filter(n => n.judged !== 'skip').length;
+  const avgOff = hitNotes.length ? Math.round(hitNotes.reduce((a, n) => a + n.off, 0) / hitNotes.length) : 0;
+  let rows = '';
+  for (const id of ['kick', ...LANES, 'hhpedal']) {
+    const s = g.stats[id];
+    if (!s.hits && !s.misses) continue;
+    const avg = s.offsets.length ? Math.round(s.offsets.reduce((a, b) => a + b, 0) / s.offsets.length) : null;
+    const tag = avg === null ? '' : avg < -15 ? `<span class="tag rush">rushing ${-avg} ms</span>` : avg > 15 ? `<span class="tag drag">dragging ${avg} ms</span>` : '<span class="tag">on time</span>';
+    const info = padInfo(id);
+    rows += `<tr><td><span class="swatch${info && info.cym ? ' cym' : ''}" style="background:var(--${id === 'hhpedal' ? 'hihat' : id})"></span>${nameOf(id)}</td>
+      <td>${s.hits}/${s.hits + s.misses}</td><td style="text-align:right">${tag}</td></tr>`;
+  }
+  const secs = [];
+  g.secNames.forEach((name, i) => {
+    const ns = g.notes.filter(n => n.sec === i);
+    if (ns.length) secs.push(Object.assign({ name }, summarize(ns, dynOn)));
+  });
+  let secRows = '';
+  if (secs.length > 1) for (const s of secs) secRows += `<tr><td>${esc(s.name)}</td><td>${s.pct}% hit</td><td style="text-align:right">${dynOn ? s.dyn + '% right volume' : ''}</td></tr>`;
+  const notes = [];
+  if (dynOn && (loud || soft)) notes.push(`${loud} too loud, ${soft} too soft`);
+  if (wrongArt) notes.push(`${wrongArt} with the wrong sound (cross-stick, open hi-hat or bell)`);
+  if (graces.length) notes.push(`${gotGrace} of ${graces.length} grace notes caught`);
+  if (g.extra) notes.push(`${g.extra} extra hits`);
+  const weakest = secs.length > 1 ? secs.slice().sort((a, b) => a.eff - b.eff)[0] : null;
+  $('resultsBody').innerHTML = `
+    <h3><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span> &nbsp;${g.score.toLocaleString()}</h3>
+    <div class="grade">${esc(g.chart.title)}${g.rangeName !== 'all' ? ' · ' + esc(g.rangeName) : ''} at ${g.bpm} BPM · ${sum.pct}% notes hit${dynOn ? ` · ${sum.dyn}% at the right volume` : ''} · best streak ${g.best}</div>
+    <div class="tally"><div><b>${count('perfect')}</b>Perfect</div><div><b>${count('good')}</b>Good</div><div><b>${count('ok')}</b>OK</div><div><b>${count('miss')}</b>Miss</div><div><b>${dynOn ? sum.dyn + '%' : '–'}</b>Volume</div></div>
+    ${notes.length ? `<p class="hint" style="margin:0 0 10px">${notes.join(' · ')}</p>` : ''}
+    ${secRows ? `<table style="margin-bottom:10px">${secRows}</table>` : ''}
+    <table>${rows}</table>
+    ${weakest && weakest.eff < 90 ? `<p class="hint">Weakest section: ${esc(weakest.name)}. Pick it in the Practice menu to loop it.</p>` : ''}
+    <div class="row"><button class="primary" id="again">Play again</button>${sum.eff >= 90 ? '<button id="faster">Again, 5 BPM faster</button>' : sum.eff < 70 ? '<button id="slower">Again, 10 BPM slower</button>' : ''}<button id="closeRes">Close</button></div>`;
+  $('results').hidden = false;
+  $('again').onclick = () => startGame();
+  const bump = d => { bpmIn.value = +bpmIn.value + d; syncLabels(); startGame(); };
+  if ($('faster')) $('faster').onclick = () => bump(5);
+  if ($('slower')) $('slower').onclick = () => bump(-10);
+  $('closeRes').onclick = () => { $('results').hidden = true; drawIdle(); };
+  runLog.push({ id: g.chart.id, title: g.chart.title, d: Date.now(), bpm: g.bpm, native: Math.round(g.chart.bpm), pct: sum.pct, dyn: dynOn ? sum.dyn : null, eff: sum.eff,
+    stars, off: avgOff, whole: g.whole, range: g.rangeName, dur: Math.round(g.end / 1000), secs: secs.map(s => ({ name: s.name, eff: s.eff })) });
+  if (runLog.length > 3000) runLog = runLog.slice(-3000);
+  store.set(LOG_KEY, runLog);
+}
+
+// ---------- Latency calibration ----------
+const CALIB = { id: '_calib', title: 'Latency calibration', ts: '4/4', pulses: 4, sub: 1, bpm: 90, bars: 4,
+  notes: Array.from({ length: 16 }, (_, i) => ({ p: i, pad: 'snare', v: 90 })), sections: [{ name: 'Hit the snare on every click', bar: 0 }] };
+$('calib').onclick = () => startGame({ chart: CALIB, calib: true });
+function renderCalib(g) {
+  const offs = g.notes.filter(n => n.off != null).map(n => n.off);
+  let msg;
+  if (offs.length < 8) msg = `Only ${offs.length} of 16 hits landed near a click, so nothing was changed. Try again and hit the snare on every click.`;
+  else {
+    const m = Math.max(-150, Math.min(250, Math.round(median(offs))));
+    latIn.value = m; syncLabels();
+    msg = `Your hits landed ${Math.abs(m)} ms ${m >= 0 ? 'after' : 'before'} the click on average, from ${offs.length} hits. The latency offset is now ${m} ms.`;
+  }
+  $('resultsBody').innerHTML = `<h3>Latency calibration</h3><p>${msg}</p><div class="row"><button class="primary" id="closeRes">Done</button><button id="again">Run it again</button></div>`;
+  $('results').hidden = false;
+  $('closeRes').onclick = () => { $('results').hidden = true; drawIdle(); };
+  $('again').onclick = () => startGame({ chart: CALIB, calib: true });
+}
+
+$('start').onclick = () => startGame();
+$('stop').onclick = () => stopGame(false);
+
+// ---------- Progress helpers ----------
+function bestFor(id) {
+  const runs = runLog.filter(r => r.id === id && r.whole);
+  if (!runs.length) return null;
+  const good = runs.filter(r => r.eff >= 90);
+  return { stars: Math.max(...runs.map(r => r.stars)), bpm: good.length ? Math.max(...good.map(r => r.bpm)) : null, last: runs[runs.length - 1].d, runs: runs.length };
+}
+function readiness(id) {
+  const since = Date.now() - 30 * 864e5;
+  const runs = runLog.filter(r => r.id === id && r.whole && r.d >= since);
+  if (!runs.length) return null;
+  const score = r => r.eff * Math.min(1, r.bpm / r.native);
+  const top = runs.slice().sort((a, b) => score(b) - score(a))[0];
+  const weak = top.secs && top.secs.length > 1 ? top.secs.slice().sort((a, b) => a.eff - b.eff)[0] : null;
+  return { pct: Math.round(score(top)), bpm: top.bpm, weak: weak && weak.eff < 90 ? weak.name : null };
+}
+
+// ===================== MIDI files: import and export =====================
+// General MIDI drum notes to pads. Anything not listed is ignored.
+const GM_IN = {
+  35: ['kick'], 36: ['kick'], 37: ['snare', 'xstick'], 38: ['snare'], 39: ['snare'], 40: ['snare'],
+  41: ['tom3'], 43: ['tom3'], 58: ['tom3'], 45: ['tom2'], 47: ['tom2'], 48: ['tom1'], 50: ['tom1'],
+  42: ['hihat'], 22: ['hihat'], 44: ['hhpedal'], 46: ['hihat', 'open'], 26: ['hihat', 'open'],
+  49: ['crash1'], 55: ['crash1'], 57: ['crash2'], 52: ['crash2'], 51: ['ride'], 59: ['ride'], 53: ['ride', 'bell'],
+};
+
+function parseMidi(buf) {
+  const d = new DataView(buf); let o = 0;
+  const str = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(d.getUint8(o++)); return s; };
+  const u32 = () => { const v = d.getUint32(o); o += 4; return v; };
+  const u16 = () => { const v = d.getUint16(o); o += 2; return v; };
+  const vlq = () => { let v = 0, b; do { b = d.getUint8(o++); v = (v << 7) | (b & 0x7f); } while (b & 0x80); return v; };
+  if (str(4) !== 'MThd') throw Error('Not a MIDI file');
+  const hl = u32(); u16(); const ntr = u16(), div = u16(); o = 8 + hl;
+  if (div & 0x8000) throw Error('SMPTE-timed MIDI files are not supported');
+  const out = { ppq: div, tempos: [], sigs: [], notes: [] };
+  for (let t = 0; t < ntr && o < d.byteLength; t++) {
+    if (str(4) !== 'MTrk') throw Error('Bad MIDI track');
+    const end = u32() + o; let tick = 0, rs = 0;
+    while (o < end) {
+      tick += vlq();
+      let st = d.getUint8(o);
+      if (st & 0x80) { o++; if (st < 0xf0) rs = st; } else st = rs;
+      if (st === 0xff) {
+        const type = d.getUint8(o++), len = vlq();
+        if (type === 0x51 && len === 3) out.tempos.push({ tick, us: (d.getUint8(o) << 16) | (d.getUint8(o + 1) << 8) | d.getUint8(o + 2) });
+        if (type === 0x58 && len >= 2) out.sigs.push({ tick, num: d.getUint8(o), den: 1 << d.getUint8(o + 1) });
+        o += len;
+      } else if (st === 0xf0 || st === 0xf7) { o += vlq(); }
+      else {
+        const hi = st & 0xf0, d1 = d.getUint8(o++);
+        const d2 = hi === 0xc0 || hi === 0xd0 ? 0 : d.getUint8(o++);
+        if (hi === 0x90 && d2 > 0) out.notes.push({ tick, note: d1, vel: d2, ch: st & 0x0f });
+      }
+    }
+    o = end;
+  }
+  return out;
+}
+
+function midiToChart(buf, title) {
+  const m = parseMidi(buf);
+  let notes = m.notes.filter(n => n.ch === 9);
+  if (!notes.length) notes = m.notes;
+  notes = notes.filter(n => GM_IN[n.note]);
+  if (!notes.length) throw Error('No drum notes found in that file');
+  const sig = m.sigs.sort((a, b) => a.tick - b.tick)[0] || { num: 4, den: 4 };
+  const compound = sig.den === 8 && sig.num % 3 === 0 && sig.num >= 6;
+  const pulseTicks = compound ? m.ppq * 1.5 : m.ppq;
+  const pulses = compound ? sig.num / 3 : sig.num * 4 / sig.den;
+  const tempos = (m.tempos.length ? m.tempos : [{ tick: 0, us: 500000 }]).sort((a, b) => a.tick - b.tick);
+  if (tempos[0].tick > 0) tempos.unshift({ tick: 0, us: tempos[0].us });
+  const tempo = tempos.map(t => ({ p: t.tick / pulseTicks, bpm: 60e6 / t.us * m.ppq / pulseTicks }));
+  const c = { id: newId(), title, pack: 'My songs', user: true, ts: `${sig.num}/${sig.den}`, pulses, sub: compound ? 6 : 4,
+    bpm: Math.round(tempo[0].bpm * 100) / 100, notes: [], sections: [{ name: 'Song', bar: 0 }] };
+  if (tempo.length > 1) c.tempo = tempo;
+  for (const n of notes) {
+    const [pad, art] = GM_IN[n.note];
+    const x = { p: Math.round(n.tick / pulseTicks * 48) / 48, pad, v: n.vel };   // snap to a fine grid that holds 16ths and triplets
+    if (art) x.art = art;
+    c.notes.push(x);
+  }
+  // Drop exact duplicates (same pad, same position).
+  const seen = new Set();
+  c.notes = c.notes.filter(n => { const k = n.pad + (n.art || '') + '@' + n.p; if (seen.has(k)) return false; seen.add(k); return true; });
+  sortNotes(c);
+  c.bars = Math.max(1, Math.floor(c.notes[c.notes.length - 1].p / pulses + 1e-6) + 1);
+  return c;
+}
+
+function chartToMidi(c) {
+  const ppq = 480, compound = /\/8$/.test(c.ts) && (+c.ts.split('/')[0]) % 3 === 0 && +c.ts.split('/')[0] >= 6;
+  const pulseTicks = compound ? ppq * 1.5 : ppq;
+  const ev = [];
+  const [num, den] = c.ts.split('/').map(Number);
+  ev.push({ tick: 0, o: 0, b: [0xff, 0x58, 4, num, Math.log2(den), 24, 8] });
+  for (const t of (c.tempo && c.tempo.length ? c.tempo : [{ p: 0, bpm: c.bpm }])) {
+    const us = Math.round(60e6 / (t.bpm * pulseTicks / ppq));
+    ev.push({ tick: Math.round(t.p * pulseTicks), o: 1, b: [0xff, 0x51, 3, (us >> 16) & 255, (us >> 8) & 255, us & 255] });
+  }
+  for (const n of c.notes) {
+    if (n.grace) continue;
+    const tick = Math.round(n.p * pulseTicks), note = gmNote(n.pad, n.art);
+    ev.push({ tick, o: 3, b: [0x99, note, clampV(n.v || 90)] });
+    ev.push({ tick: tick + 60, o: 2, b: [0x89, note, 0] });
+  }
+  ev.sort((a, b) => a.tick - b.tick || a.o - b.o);
+  const bytes = []; let last = 0;
+  const vlq = v => { const s = [v & 0x7f]; while ((v >>= 7)) s.unshift((v & 0x7f) | 0x80); return s; };
+  for (const e of ev) { bytes.push(...vlq(e.tick - last), ...e.b); last = e.tick; }
+  bytes.push(0, 0xff, 0x2f, 0);
+  const head = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, ppq >> 8, ppq & 255, 0x4d, 0x54, 0x72, 0x6b,
+    (bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255, (bytes.length >>> 8) & 255, bytes.length & 255];
+  return new Uint8Array([...head, ...bytes]);
+}
+
+// ===================== Views: lessons, my songs and editor, setlist, progress =====================
+const navBtns = document.querySelectorAll('nav button');
+function showView(id) {
+  for (const x of navBtns) x.classList.toggle('active', x.dataset.view === id);
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== id;
+  if (id === 'playView') { sizeCanvas(); drawIdle(); } else stopGame(false);
+  if (id === 'lessonsView') renderLessons();
+  if (id === 'songsView') renderSongs();
+  if (id === 'setView') renderSet();
+  if (id === 'progressView') renderProgress();
+}
+for (const b of navBtns) b.onclick = () => showView(b.dataset.view);
+async function playChart(id) { await loadChart(id); showView('playView'); }
+const starStr = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
+const fmtDate = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+// ---------- Lessons ----------
+function renderLessons() {
+  const nav = $('packNav'), box = $('packs');
+  nav.innerHTML = ''; box.innerHTML = '';
+  PACKS.forEach((pk, i) => {
+    const b = document.createElement('button'); b.className = 'small'; b.textContent = pk.name;
+    b.onclick = () => document.getElementById('pack' + i).scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(b);
+    const sec = document.createElement('section'); sec.className = 'pack panel'; sec.id = 'pack' + i;
+    sec.innerHTML = `<h3>${esc(pk.name)}</h3><div class="vids">${esc(pk.blurb)} Tutorials: ${vidLinks(pk.videos)}</div><div class="cards"></div>`;
+    const cards = sec.querySelector('.cards');
+    for (const c of LESSONS.filter(l => l.pack === pk.name)) {
+      const best = bestFor(c.id);
+      const d = document.createElement('div'); d.className = 'card';
+      d.innerHTML = `<div class="nm">${esc(c.title)}</div>
+        <div class="meta"><span>${c.ts} · ${c.bpm} BPM · ${c.bars} bars</span><button class="small" title="Add to setlist">+ Set</button></div>
+        <div class="meta"><span class="stars">${best ? starStr(best.stars) : ''}</span><span>${best ? (best.bpm ? 'clean at ' + best.bpm + ' BPM' : 'played') : 'not played yet'}</span></div>`;
+      d.onclick = () => playChart(c.id);
+      d.querySelector('button').onclick = e => { e.stopPropagation(); addToSet(c.id); e.target.textContent = 'Added'; };
+      cards.appendChild(d);
+    }
+    box.appendChild(sec);
+  });
+}
+
+// ---------- My songs ----------
+function addUserChart(c) { userCharts.push(c); saveCharts(); renderSongs(); }
+$('impMidi').onclick = () => $('midiFile').click();
+$('midiFile').onchange = async () => {
+  const f = $('midiFile').files[0]; if (!f) return;
+  try { const c = midiToChart(await f.arrayBuffer(), f.name.replace(/\.midi?$/i, '')); addUserChart(c); openEditor(c.id); }
+  catch (e) { alert('Could not read that MIDI file: ' + e.message); }
+  $('midiFile').value = '';
+};
+$('impChart').onclick = () => $('chartFile').click();
+$('chartFile').onchange = async () => {
+  const f = $('chartFile').files[0]; if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    if (!Array.isArray(c.notes) || !c.pulses || !c.bpm) throw Error('not a Drum Hero chart');
+    c.id = newId(); c.user = true; c.pack = 'My songs'; delete c.audioName;
+    addUserChart(c);
+  } catch (e) { alert('Could not read that chart: ' + e.message); }
+  $('chartFile').value = '';
+};
+$('newChart').onclick = () => {
+  const title = prompt('Song title', 'New song'); if (!title) return;
+  const ts = prompt('Time signature: 4/4, 3/4, 6/8 or 12/8', '4/4'); if (!TS[ts]) { alert('Use 4/4, 3/4, 6/8 or 12/8.'); return; }
+  const bpm = +prompt(ts === '6/8' || ts === '12/8' ? 'Tempo, in dotted-quarter beats per minute' : 'Tempo in BPM', ts === '6/8' ? '54' : '80');
+  if (!(bpm >= 30 && bpm <= 260)) { alert('Tempo must be between 30 and 260.'); return; }
+  const c = { id: newId(), title, pack: 'My songs', user: true, ts, pulses: TS[ts], sub: ts === '6/8' || ts === '12/8' ? 3 : 4, bpm, bars: 8, notes: [], sections: [{ name: 'Intro', bar: 0 }] };
+  addUserChart(c); openEditor(c.id);
+};
+let audioFor = null;
+$('audioFile').onchange = async () => {
+  const f = $('audioFile').files[0], c = chartById(audioFor);
+  if (!f || !c) return;
+  try { await idbPut('audio:' + c.id, f); c.audioName = f.name; if (c.audioOffset == null) c.audioOffset = 0; saveCharts(); renderSongs(); if (cur && cur.id === c.id) loadChart(c.id); }
+  catch (e) { alert('Could not store that audio file: ' + e.message); }
+  $('audioFile').value = '';
+};
+function renderSongs() {
+  const t = $('songList');
+  if (!userCharts.length) { t.innerHTML = '<tr><td class="hint">No songs yet. Import a MIDI file or start a blank chart.</td></tr>'; return; }
+  t.innerHTML = '<tr><th>Song</th><th>Time</th><th>Tempo</th><th>Bars</th><th>Audio</th><th>Ready</th><th></th></tr>';
+  for (const c of userCharts) {
+    const r = readiness(c.id), tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${esc(c.title)}</b></td><td>${c.ts}</td><td>${Math.round(c.bpm)}${c.tempo ? ' (varies)' : ''}</td><td>${c.bars}</td>
+      <td>${c.audioName ? esc(c.audioName) : '<span class="hint">none</span>'}</td><td>${r ? r.pct + '%' : '–'}</td>
+      <td style="text-align:right;white-space:nowrap"></td>`;
+    const cell = tr.lastElementChild;
+    const btn = (label, fn, cls) => { const b = document.createElement('button'); b.className = 'small' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn; cell.appendChild(b); cell.append(' '); };
+    btn('Play', () => playChart(c.id), 'primary');
+    btn('Edit', () => openEditor(c.id));
+    btn(c.audioName ? 'Change audio' : 'Attach audio', () => { audioFor = c.id; $('audioFile').click(); });
+    btn('+ Set', () => addToSet(c.id));
+    btn('Save MIDI', () => download(c.title + '.mid', new Blob([chartToMidi(c)], { type: 'audio/midi' })));
+    btn('Save chart', () => download(c.title + '.drumhero.json', JSON.stringify(c)));
+    btn('Delete', () => {
+      if (!confirm(`Delete "${c.title}"? This cannot be undone.`)) return;
+      userCharts = userCharts.filter(x => x !== c); saveCharts(); idbDel('audio:' + c.id);
+      setData.items = setData.items.filter(i => i !== c.id); saveSet();
+      if (ed && ed.c === c) { ed = null; $('editor').hidden = true; }
+      renderSongs();
+    });
+    t.appendChild(tr);
+  }
+}
+
+// ---------- Chart editor ----------
+const ED_ROWS = [['Crash 1', 'crash1'], ['Crash 2', 'crash2'], ['Ride bell', 'ride', 'bell'], ['Ride', 'ride'], ['Open hi-hat', 'hihat', 'open'], ['Hi-hat', 'hihat'],
+  ['Hi-hat foot', 'hhpedal'], ['Tom 1', 'tom1'], ['Tom 2', 'tom2'], ['Snare', 'snare'], ['Cross-stick', 'snare', 'xstick'], ['Tom 3', 'tom3'], ['Kick', 'kick']];
+let ed = null;
+function openEditor(id) {
+  const c = userCharts.find(x => x.id === id); if (!c) return;
+  ed = { c, page: 0, sub: [2, 3, 4, 6].includes(c.sub) ? c.sub : 4 };
+  $('editor').hidden = false;
+  $('edTitle').value = c.title; $('edBpm').value = Math.round(c.bpm); $('edBpm').disabled = !!c.tempo;
+  $('edBpm').title = c.tempo ? 'This chart follows the tempo map from its MIDI file.' : '';
+  $('edSub').value = ed.sub; $('edOff').value = c.audioOffset || 0;
+  $('edSecs').value = c.sections.map(s => `${s.bar + 1}:${s.name}`).join(', ');
+  renderEditor();
+  $('editor').scrollIntoView({ behavior: 'smooth' });
+}
+const edSave = () => { saveCharts(); if (cur && ed && cur.id === ed.c.id) loadChart(cur.id); };
+function renderEditor() {
+  const { c, page, sub } = ed, per = Math.round(c.pulses * sub), cols = per * 4;
+  $('edPos').textContent = `Bars ${page + 1} to ${Math.min(page + 4, c.bars)} of ${c.bars}`;
+  const idx = new Map();
+  for (const n of c.notes) if (!n.grace) idx.set(n.pad + '|' + (n.art === 'buzz' ? '' : n.art || '') + '|' + Math.round(n.p * sub), n);
+  const g = $('edGrid'); g.innerHTML = '';
+  const cls = k => 'edcell' + (k % per === 0 ? ' bar' : k % sub === 0 ? ' beat' : '');
+  const head = document.createElement('div'); head.className = 'edrow edhead';
+  head.innerHTML = '<div class="lab"></div>' + Array.from({ length: cols }, (_, k) => `<div class="${cls(k)}">${k % per === 0 ? page + k / per + 1 : ''}</div>`).join('');
+  g.appendChild(head);
+  for (const [label, pad, art] of ED_ROWS) {
+    const row = document.createElement('div'); row.className = 'edrow';
+    row.style.setProperty('--c', `var(--${pad === 'hhpedal' ? 'hihat' : pad})`);
+    let h = `<div class="lab">${label}</div>`;
+    for (let k = 0; k < cols; k++) {
+      const bar = page + Math.floor(k / per), abs = Math.round(page * c.pulses * sub) + k;
+      const n = bar < c.bars ? idx.get(pad + '|' + (art || '') + '|' + abs) : null;
+      h += `<div class="${cls(k)}${n ? (n.v > 108 ? ' acc' : n.v < 55 ? ' gh' : ' on') : ''}" data-k="${abs}"${bar >= c.bars ? ' style="visibility:hidden"' : ''}></div>`;
+    }
+    row.innerHTML = h;
+    row.onclick = e => {
+      const k = e.target.dataset.k; if (k == null) return;
+      const n = idx.get(pad + '|' + (art || '') + '|' + k);
+      if (!n) { const x = { p: +k / sub, pad, v: 90 }; if (art) x.art = art; c.notes.push(x); sortNotes(c); }
+      else if (n.v >= 55 && n.v <= 108) n.v = 118;
+      else if (n.v > 108) n.v = 38;
+      else c.notes.splice(c.notes.indexOf(n), 1);
+      edSave(); renderEditor();
+    };
+    g.appendChild(row);
+  }
+}
+$('edTitle').onchange = () => { ed.c.title = $('edTitle').value.trim() || ed.c.title; edSave(); renderSongs(); };
+$('edBpm').onchange = () => { const v = +$('edBpm').value; if (v >= 30 && v <= 260) { ed.c.bpm = v; edSave(); renderSongs(); } };
+$('edSub').onchange = () => { ed.sub = +$('edSub').value; ed.c.sub = ed.sub; edSave(); renderEditor(); };
+$('edOff').onchange = () => { ed.c.audioOffset = +$('edOff').value || 0; edSave(); };
+$('edSecs').onchange = () => {
+  const out = [];
+  for (const part of $('edSecs').value.split(',')) {
+    const m = /^\s*(\d+)\s*:\s*(.+?)\s*$/.exec(part);
+    if (m && +m[1] >= 1 && +m[1] <= ed.c.bars) out.push({ name: m[2], bar: +m[1] - 1 });
+  }
+  out.sort((a, b) => a.bar - b.bar);
+  if (!out.length || out[0].bar !== 0) out.unshift({ name: 'Start', bar: 0 });
+  ed.c.sections = out.filter((s, i) => !i || s.bar !== out[i - 1].bar);
+  $('edSecs').value = ed.c.sections.map(s => `${s.bar + 1}:${s.name}`).join(', ');
+  edSave();
+};
+$('edPrev').onclick = () => { ed.page = Math.max(0, ed.page - 4); renderEditor(); };
+$('edNext').onclick = () => { if (ed.page + 4 < ed.c.bars) { ed.page += 4; renderEditor(); } };
+$('edAdd').onclick = () => { ed.c.bars += 4; edSave(); renderEditor(); renderSongs(); };
+$('edDel').onclick = () => {
+  const c = ed.c; if (c.bars <= 1) return;
+  c.bars--; c.notes = c.notes.filter(n => n.p < c.bars * c.pulses - 1e-6); c.sections = c.sections.filter(s => s.bar < c.bars);
+  if (ed.page >= c.bars) ed.page = Math.max(0, ed.page - 4);
+  edSave(); renderEditor(); renderSongs();
+};
+$('edCopy').onclick = () => {
+  const c = ed.c, pl = c.pulses, a = ed.page * pl, b = a + 4 * pl, e2 = b + 4 * pl, eps = 1e-6;
+  const src = c.notes.filter(n => n.p >= a - eps && n.p < b - eps);
+  c.notes = c.notes.filter(n => !(n.p >= b - eps && n.p < e2 - eps)).concat(src.map(n => Object.assign({}, n, { p: n.p + 4 * pl })));
+  sortNotes(c); c.bars = Math.max(c.bars, ed.page + 8); ed.page += 4;
+  edSave(); renderEditor(); renderSongs();
+};
+$('edPlay').onclick = () => playChart(ed.c.id);
+
+// ---------- Setlist ----------
+const SET_KEY = 'drumhero.set.v1';
+let setData = store.get(SET_KEY, { name: 'This Sunday', items: [] });
+const saveSet = () => store.set(SET_KEY, setData);
+function addToSet(id) { if (!setData.items.includes(id)) { setData.items.push(id); saveSet(); } }
+$('setName').onchange = () => { setData.name = $('setName').value; saveSet(); };
+function renderSet() {
+  $('setName').value = setData.name;
+  const t = $('setList');
+  setData.items = setData.items.filter(id => chartById(id));
+  if (!setData.items.length) { t.innerHTML = '<tr><td class="hint">Nothing in the set yet.</td></tr>'; return; }
+  t.innerHTML = '<tr><th>#</th><th>Chart</th><th>Tempo</th><th>Readiness</th><th>Work on</th><th></th></tr>';
+  setData.items.forEach((id, i) => {
+    const c = chartById(id), r = readiness(id), tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td><b>${esc(c.title)}</b><br><span class="hint">${esc(c.pack || 'My songs')} · ${c.ts}</span></td><td>${Math.round(c.bpm)}</td>
+      <td>${r ? `<div class="bar2"><i style="width:${r.pct}%;background:${r.pct >= 90 ? '#22c55e' : r.pct >= 70 ? '#f5d020' : '#e8333b'}"></i></div>${r.pct}% (best run at ${r.bpm} BPM)` : '<span class="hint">not played in the last 30 days</span>'}</td>
+      <td>${r && r.weak ? esc(r.weak) : r ? '<span class="tag good">all sections solid</span>' : ''}</td><td style="text-align:right;white-space:nowrap"></td>`;
+    const cell = tr.lastElementChild;
+    const btn = (label, fn, cls) => { const b = document.createElement('button'); b.className = 'small' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn; cell.appendChild(b); cell.append(' '); };
+    btn('Play', () => playChart(id), 'primary');
+    btn('↑', () => { if (i) { setData.items.splice(i - 1, 0, setData.items.splice(i, 1)[0]); saveSet(); renderSet(); } });
+    btn('↓', () => { if (i < setData.items.length - 1) { setData.items.splice(i + 1, 0, setData.items.splice(i, 1)[0]); saveSet(); renderSet(); } });
+    btn('Remove', () => { setData.items.splice(i, 1); saveSet(); renderSet(); });
+    t.appendChild(tr);
+  });
+}
+
+// ---------- Progress ----------
+function renderProgress() {
+  const dayKey = d => new Date(d).toDateString();
+  const days = new Set(runLog.map(r => dayKey(r.d)));
+  let streak = 0, d = days.has(dayKey(Date.now())) ? Date.now() : Date.now() - 864e5;
+  while (days.has(dayKey(d))) { streak++; d -= 864e5; }
+  const mins = Math.round(runLog.reduce((a, r) => a + (r.dur || 0), 0) / 60);
+  const solid = LESSONS.filter(l => { const b = bestFor(l.id); return b && b.stars >= 4; }).length;
+  $('kpis').innerHTML = `<div><b>${runLog.length}</b>runs</div><div><b>${mins}</b>minutes played</div><div><b>${days.size}</b>days practiced</div>
+    <div><b>${streak}</b>day streak</div><div><b>${solid} / ${LESSONS.length}</b>lessons at 4 stars or better</div>`;
+  const ids = [...new Set(runLog.map(r => r.id))].filter(id => chartById(id));
+  const pt = $('progTable');
+  pt.innerHTML = ids.length ? '<tr><th>Chart</th><th>Best</th><th>Clean tempo</th><th>Full runs</th><th>Last played</th></tr>' : '<tr><td class="hint">Play a lesson and it will show up here.</td></tr>';
+  for (const id of ids.sort((a, b) => (bestFor(b) || { last: 0 }).last - (bestFor(a) || { last: 0 }).last)) {
+    const c = chartById(id), b = bestFor(id); if (!b) continue;
+    pt.insertAdjacentHTML('beforeend', `<tr><td>${esc(c.title)}</td><td class="stars">${starStr(b.stars)}</td><td>${b.bpm ? b.bpm + ' of ' + Math.round(c.bpm) + ' BPM' : '–'}</td><td>${b.runs}</td><td>${fmtDate(b.last)}</td></tr>`);
+  }
+  const lt = $('logTable');
+  lt.innerHTML = runLog.length ? '<tr><th>When</th><th>Chart</th><th>Part</th><th>Tempo</th><th>Hit</th><th>Volume</th><th>Timing</th></tr>' : '<tr><td class="hint">No runs yet.</td></tr>';
+  for (const r of runLog.slice(-20).reverse()) {
+    const tim = r.off < -15 ? `<span class="tag rush">rushing ${-r.off} ms</span>` : r.off > 15 ? `<span class="tag drag">dragging ${r.off} ms</span>` : '<span class="tag">on time</span>';
+    lt.insertAdjacentHTML('beforeend', `<tr><td>${fmtDate(r.d)}</td><td>${esc(r.title)}</td><td>${r.range === 'all' ? 'whole chart' : esc(r.range)}</td><td>${r.bpm}</td><td>${r.pct}%</td><td>${r.dyn == null ? '–' : r.dyn + '%'}</td><td>${tim}</td></tr>`);
+  }
+}
+$('backup').onclick = () => {
+  const out = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('drumhero.')) out[k] = localStorage.getItem(k); }
+  download('drumhero-backup.json', JSON.stringify(out));
+};
+$('restore').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async () => {
+  try {
+    const data = JSON.parse(await $('restoreFile').files[0].text());
+    const keys = Object.keys(data).filter(k => k.startsWith('drumhero.'));
+    if (!keys.length) throw 0;
+    if (!confirm('Replace the progress, songs and settings in this browser with the backup?')) return;
+    for (const k of keys) localStorage.setItem(k, data[k]);
+    location.reload();
+  } catch (e) { alert('That file is not a Drum Hero backup.'); }
+};
+
+// ---------- Start ----------
+renderLessons();
+loadChart(prefs.chart);
+
+</script>
+</body>
+</html>

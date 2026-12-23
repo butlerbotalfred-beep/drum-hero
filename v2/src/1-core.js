@@ -39,6 +39,7 @@ const bigCache = window.__dhBig || {};
 let bigPending = [];
 function saveFailed(what, e) {
   store.failed++;
+  if (!store.ok) return;          // storage is blocked: the one message at the start already says nothing is saved
   console.warn('Save failed:', what, e);
   const msg = 'Could not save ' + what + ': the browser has no room left. Free some disk space, then try again.';
   try { if (typeof showBanner === 'function') showBanner(msg); else setTimeout(() => showBanner(msg), 500); } catch (x) {}

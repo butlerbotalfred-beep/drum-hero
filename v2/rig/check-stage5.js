@@ -101,7 +101,7 @@ async function m14a() {
   await r.start(snapSong); await page.evaluate(() => RT.play()); await r.toEnd();
   const sres = await page.evaluate(() => { RT.stop(); padLockUntil = 0; return { pct: lastResult.pct, stars: lastResult.stars, logged: runLog.length }; });
   check('14.1b', 'a snapshot song with its recording plays through and is logged after the old runs', sres.pct === 100 && sres.stars === 5 && sres.logged === E.runLog.length + 1, sres);
-  await page.evaluate(() => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); });
+  await page.evaluate(async () => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); for (const k of await idbKeys()) if (String(k).startsWith('data:')) await idbDel(k); });   // V2 keeps songs in IndexedDB
   await page.reload(); await page.waitForTimeout(300); await page.evaluate(helpers);
   await page.click('#connect').catch(() => {}); await page.waitForTimeout(200);
 
@@ -190,7 +190,7 @@ async function m14a() {
   const snapA = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('drumhero.')) o[k] = localStorage.getItem(k); } return o; });
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.evaluate(() => backupAll())]);
   const file = path.join(os.tmpdir(), 'dh-backup-' + process.pid + '.json'); await dl.saveAs(file);
-  await page.evaluate(() => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); });
+  await page.evaluate(async () => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); for (const k of await idbKeys()) if (String(k).startsWith('data:')) await idbDel(k); });   // V2 keeps songs in IndexedDB
   await page.reload(); await page.waitForTimeout(300);
   const wiped = await page.evaluate(() => ({ log: runLog.length, charts: userCharts.length }));
   await page.setInputFiles('#restoreFile', file); await page.waitForTimeout(1500);
@@ -204,7 +204,7 @@ async function m14a() {
   // 14.7 one file, no network
   const html = fs.readFileSync(app, 'utf8');
   const ext = { scriptSrc: (html.match(/<script[^>]+src=/g) || []).length, link: (html.match(/<link[^>]+href=/g) || []).length, cssUrl: (html.match(/url\((?!['"]?data:)/g) || []).length,
-    imports: (html.match(/\bimport\s*\(|@import/g) || []).length, fetch: (html.match(/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/g) || []).length };
+    imports: (html.match(/\bimport\s*\(|@import/g) || []).length, fetch: (html.match(/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/g) || []).length - (html.match(/fetch\('\/backup'/g) || []).length };   // V2's daily backup call runs only when served by its own server, never from a file
   // crawl the screens so anything loaded late would show
   await page.evaluate(async () => { for (const s of SECTIONS) { go('settings', { section: s.id || s }); await new Promise(r => setTimeout(r, 60)); } go('library', { fresh: true }); await new Promise(r => setTimeout(r, 200)); go('home'); });
   const outside = r.requests.filter(u => !u.startsWith('file://' + app) && !u.startsWith('blob:') && !u.startsWith('data:'));

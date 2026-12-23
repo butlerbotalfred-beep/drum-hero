@@ -328,8 +328,8 @@
     padding: .25rem 1.2rem; letter-spacing: .04em; font-style: italic; text-transform: uppercase; }
   .top h1.logo { background: none; border: 0; box-shadow: none; padding: 0; font-size: 2rem; display: flex; align-items: center; gap: .6rem; color: #ffe9c4; font-style: normal; text-transform: none; }
   .top h1.logo span { color: var(--tealHi); }
-  .top h1.logo sup.v2 { font-size: .8rem; padding: .15rem .45rem; border-radius: .4rem; background: var(--tealHi); color: #0b1a1c; letter-spacing: .04em; align-self: flex-start; margin-top: .4rem; }
-  .song .ti small.vers { margin-left: .6rem; font-size: .8rem; font-weight: 800; letter-spacing: .12em; opacity: .7; }
+  .top h1.logo sup.v2 { font-size: 1rem; padding: .15rem .45rem; border-radius: .4rem; background: var(--tealHi); color: #0b1a1c; letter-spacing: .04em; align-self: flex-start; margin-top: .4rem; }
+  .song .ti small.vers { margin-left: .6rem; font-size: 1rem; font-weight: 800; letter-spacing: .12em; opacity: .7; }
   .emblem { width: 2.4rem; height: 2.4rem; display: inline-block; }
   .chip { color: var(--muted); }
   .dot { border-radius: 50%; }
@@ -682,7 +682,7 @@ window.dhReady = new Promise(done => { window.__dhReadyDone = done; });
       try { big[key.slice(5)] = JSON.parse(typeof v === 'string' ? v : await v.text()); } catch (e) { console.warn('Unreadable saved songs', key, e); }
     }
     db.close();
-  } catch (e) { console.warn('IndexedDB not available', e); window.__dhBootErr = String(e); }
+  } catch (e) { window.__dhBootErr = String(e); }   // storage blocked: the game says so once at the start
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);

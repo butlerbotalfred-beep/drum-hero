@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Hero</title>
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #171a22; --line: #2a2f3b; --text: #e8eaf0; --muted: #8a91a3;
+    --kick: #ff8a1f; --snare: #e8333b; --tom1: #f5d020; --tom2: #2f7bff; --tom3: #22c55e;
+    --hihat: #f5d020; --ride: #2f7bff; --crash1: #22c55e; --crash2: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+  a { color: #8ab8ff; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  h1 span { color: var(--snare); }
+  .status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; display: inline-block; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  select, button, input[type=text], input[type=number] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font: inherit; }
+  button, select { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--snare); border-color: var(--snare); }
+  button.small { padding: 3px 9px; font-size: 12px; }
+  main.two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { main.two { grid-template-columns: 1fr; } }
+  .page { padding: 16px 20px; max-width: 1280px; margin: 0 auto; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .panel h2, .page h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  svg { width: 100%; height: auto; display: block; }
+  .pad { transition: filter .08s; }
+  .pad .face { fill-opacity: .22; stroke-width: 4; }
+  .pad.hit .face { fill-opacity: .95; }
+  .pad.hit { filter: drop-shadow(0 0 14px currentColor); }
+  .pad.learning .face { stroke-dasharray: 8 6; animation: spin 1s linear infinite; }
+  @keyframes spin { to { stroke-dashoffset: -28; } }
+  .pad text { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  td.notes { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .swatch { width: 14px; height: 14px; display: inline-block; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+  .swatch.cym { border-radius: 2px; transform: rotate(45deg); }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); height: 160px; overflow-y: auto; white-space: pre; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .banner { margin: 16px 20px 0; padding: 10px 14px; border-radius: 10px; background: #3a1d1f; border: 1px solid var(--snare); display: none; }
+  .meter { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .meter div { height: 100%; width: 0; background: var(--text); transition: width .1s; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .view[hidden] { display: none !important; }
+  #playView { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { #playView { grid-template-columns: 1fr; } }
+  label.field { display: block; margin: 9px 0; color: var(--muted); font-size: 13px; }
+  label.field[hidden] { display: none; }
+  label.field select, label.field input[type=range] { width: 100%; margin-top: 4px; }
+  label.field b { color: var(--text); font-weight: 600; }
+  .stage { position: relative; background: #07080b; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #highway { display: block; width: 100%; height: min(76vh, 720px); }
+  .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; font-weight: 700; }
+  .hud .big { font-size: 28px; }
+  .hud .mult { font-size: 22px; color: var(--hihat); }
+  #sectionTag { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none; text-align: center; font-weight: 800; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; }
+  #sectionTag small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 1px; }
+  .overlay { position: absolute; inset: 0; background: rgba(7,8,11,.92); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+  .overlay[hidden] { display: none; }
+  .results { max-width: 560px; width: 100%; }
+  .results h3 { margin: 0 0 4px; font-size: 26px; }
+  .results .grade { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .results .tally { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+  .results .tally div { background: var(--panel); border-radius: 8px; padding: 8px; font-size: 12px; }
+  .results .tally b { display: block; font-size: 22px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); white-space: nowrap; }
+  .tag.rush { background: #4a2a10; color: #ffb36b; }
+  .tag.drag { background: #102a4a; color: #8ab8ff; }
+  .tag.good { background: #123a22; color: #7be0a0; }
+  .packs { display: grid; gap: 18px; }
+  .pack h3 { margin: 0 0 2px; font-size: 19px; }
+  .pack .vids { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .card { background: #10131a; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .card:hover { border-color: var(--muted); }
+  .card .nm { font-weight: 600; }
+  .card .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .stars { color: var(--hihat); letter-spacing: 1px; }
+  .packnav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chartinfo { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .chartinfo b { color: var(--text); font-size: 16px; display: block; }
+  #edGrid { overflow-x: auto; user-select: none; margin-top: 10px; }
+  .edrow { display: flex; align-items: center; height: 20px; }
+  .edrow .lab { width: 92px; flex: none; font-size: 12px; color: var(--muted); }
+  .edcell { width: 15px; height: 18px; flex: none; border: 1px solid #1b1f28; background: #0c0f15; cursor: pointer; }
+  .edcell.beat { border-left-color: #3a4152; }
+  .edcell.bar { border-left: 2px solid #8a91a3; }
+  .edcell.on { background: var(--c); }
+  .edcell.acc { background: var(--c); box-shadow: inset 0 0 0 2px #fff; }
+  .edcell.gh { background: var(--c); opacity: .45; }
+  .edhead .edcell { border: none; background: none; font-size: 10px; color: var(--muted); cursor: default; overflow: visible; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpis div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--muted); font-size: 13px; }
+  .kpis b { display: block; font-size: 26px; color: var(--text); }
+  .bar2 { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 90px; }
+  .bar2 i { display: block; height: 100%; background: #22c55e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DRUM <span>HERO</span></h1>
+  <nav>
+    <button data-view="lessonsView" class="active">Lessons</button>
+    <button data-view="playView">Play</button>
+    <button data-view="songsView">My songs</button>
+    <button data-view="setView">Setlist</button>
+    <button data-view="progressView">Progress</button>
+    <button data-view="setupView">Kit setup</button>
+  </nav>
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <select id="device"><option value="">No MIDI device</option></select>
+    <button id="connect" class="primary">Connect kit</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+
+<section id="lessonsView" class="view page">
+  <div class="packnav" id="packNav"></div>
+  <div class="packs" id="packs"></div>
+</section>
+
+<main id="playView" class="view" hidden>
+  <aside class="panel">
+    <div class="chartinfo" id="chartInfo"></div>
+    <label class="field">Practice<select id="range"></select></label>
+    <label class="field">Repeat<select id="repeat">
+      <option value="1">Once</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option></select></label>
+    <label class="field">Tempo: <b id="bpmLabel"></b><input type="range" id="bpm" min="30" max="220" step="1"></label>
+    <label class="field">Dynamics scoring<select id="dyn">
+      <option value="0">Off (timing only)</option><option value="40">Relaxed</option><option value="28" selected>Normal</option><option value="18">Strict</option></select></label>
+    <label class="field">Note speed: <b id="speedLabel"></b><input type="range" id="speed" min="0.5" max="2" step="0.1"></label>
+    <label class="field">Latency offset: <b id="latLabel"></b> ms<input type="range" id="latency" min="-150" max="250" step="1"></label>
+    <div class="row" style="margin-top:0"><button id="calib" class="small">Calibrate latency by tapping</button></div>
+    <label class="field"><input type="checkbox" id="click" checked> Metronome click</label>
+    <label class="field">Backing drums<select id="backing">
+      <option value="off">Off</option>
+      <option value="synth">Built-in sounds</option>
+      <option value="midi">EZdrummer (MIDI out)</option></select></label>
+    <label class="field" id="midiOutField" hidden>Send backing to<select id="midiOut"><option value="">No MIDI output found</option></select></label>
+    <label class="field">Backing volume: <b id="backVolLabel"></b>%<input type="range" id="backVol" min="0" max="100" step="5"></label>
+    <label class="field" id="audioField" hidden>Song audio volume: <b id="audVolLabel"></b>%<input type="range" id="audVol" min="0" max="100" step="5"></label>
+    <label class="field"><input type="checkbox" id="padSounds"> Built-in sounds when I hit pads</label>
+    <label class="field"><input type="checkbox" id="padForward"> Also send my pad hits to the MIDI output</label>
+    <div class="row">
+      <button id="start" class="primary">Start</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p class="hint">Big gems are accents, small gems are ghost notes. Hollow gems are cross-stick or open hi-hat. The bar on the right shows how loud the chart wants you (white line) and how loud you are playing.</p>
+  </aside>
+  <section class="stage">
+    <canvas id="highway"></canvas>
+    <div class="hud">
+      <div><div class="big" id="score">0</div><div id="combo">Streak 0</div></div>
+      <div style="text-align:right"><div class="mult" id="mult">x1</div><div id="judge">&nbsp;</div></div>
+    </div>
+    <div id="sectionTag"></div>
+    <div class="overlay" id="results" hidden><div class="results" id="resultsBody"></div></div>
+  </section>
+</main>
+
+<section id="songsView" class="view page" hidden>
+  <h2>My songs</h2>
+  <div class="row" style="margin-top:0">
+    <button id="impMidi" class="primary">Import MIDI file</button>
+    <button id="impChart">Import chart file</button>
+    <button id="newChart">New blank chart</button>
+    <input type="file" id="midiFile" accept=".mid,.midi" hidden>
+    <input type="file" id="chartFile" accept=".json" hidden>
+    <input type="file" id="audioFile" accept="audio/*" hidden>
+  </div>
+  <p class="hint">Import a drum MIDI file from the transcription helper, Klangio, EZdrummer or any other source. Attach the song's audio to play along with it. Audio stays in this browser on this Mac.</p>
+  <div class="panel" style="margin-top:12px"><table id="songList"></table></div>
+  <div class="panel" id="editor" style="margin-top:12px" hidden>
+    <h2>Chart editor</h2>
+    <div class="row" style="margin-top:0">
+      <label>Title <input type="text" id="edTitle" size="24"></label>
+      <label>Tempo <input type="number" id="edBpm" min="30" max="260" style="width:80px"></label>
+      <label>Grid <select id="edSub"><option value="4">16ths</option><option value="2">8ths</option><option value="3">8th triplets</option><option value="6">16th triplets</option></select></label>
+      <label>Audio offset (ms) <input type="number" id="edOff" step="5" style="width:90px"></label>
+    </div>
+    <div class="row">
+      <label>Sections <input type="text" id="edSecs" size="60" placeholder="1:Intro, 5:Verse, 13:Chorus"></label>
+    </div>
+    <div class="row">
+      <button id="edPrev">◀ Previous 4 bars</button><b id="edPos"></b><button id="edNext">Next 4 bars ▶</button>
+      <button id="edAdd">Add 4 bars</button><button id="edDel">Remove last bar</button>
+      <button id="edCopy">Copy these 4 bars to the next 4</button>
+      <button id="edPlay" class="primary">Play this chart</button>
+    </div>
+    <div id="edGrid"></div>
+    <p class="hint">Click a cell to cycle: normal, accent, ghost, empty. Sections are written as bar number, colon, name. Changes save as you go.</p>
+  </div>
+</section>
+
+<section id="setView" class="view page" hidden>
+  <h2>Setlist</h2>
+  <div class="row" style="margin-top:0"><label>Name <input type="text" id="setName" size="30"></label></div>
+  <div class="panel" style="margin-top:12px"><table id="setList"></table></div>
+  <p class="hint">Add charts with the "+ Set" button on a lesson or in My songs. Readiness is your best full run in the last 30 days: accuracy, scaled down if you played under the chart's tempo.</p>
+</section>
+
+<section id="progressView" class="view page" hidden>
+  <h2>Progress</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h2>By chart</h2><table id="progTable"></table></div>
+  <div class="panel" style="margin-top:12px"><h2>Recent runs</h2><table id="logTable"></table></div>
+  <div class="row">
+    <button id="backup">Back up all my data</button>
+    <button id="restore">Restore from backup</button>
+    <input type="file" id="restoreFile" accept=".json" hidden>
+  </div>
+</section>
+
+<main id="setupView" class="view two" hidden>
+  <section class="panel">
+    <h2>Your kit</h2>
+    <svg id="kit" viewBox="0 0 800 520" aria-label="Drum kit"></svg>
+    <div class="meter"><div id="vel"></div></div>
+    <p class="hint">Hit any pad to see it light up. Click a pad, or a Learn button, then strike that pad on your kit to teach it. No kit plugged in? Use the keyboard: Space kick, F snare, D cross-stick, J hi-hat, I open hi-hat, H hi-hat pedal, G tom 1, K tom 2, L tom 3, R crash 1, U crash 2, O ride, P ride bell. Hold Shift for an accent, or Z for a ghost note.</p>
+  </section>
+  <aside>
+    <section class="panel">
+      <h2>Pad mapping</h2>
+      <table id="map"></table>
+      <div class="row">
+        <button id="learnAll">Learn all pads</button>
+        <button id="reset">Reset to TD-17/TD-25 defaults</button>
+      </div>
+      <div class="row">
+        <button id="export">Export mapping</button>
+        <button id="import">Import mapping</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>MIDI monitor</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

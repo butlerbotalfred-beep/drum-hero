@@ -46,8 +46,9 @@ async function kidPlay(page, { late = 0, every = 1, crowdLog = false } = {}) {
   ok(st.prof && st.prof.list.map(p => p.name + (p.kid ? '*' : '')).join(',') === 'Michael,Joshua*' && st.prof.cur === 'main', 'players written down: Michael, Joshua (young player), Michael playing');
   ok(st.screen === 'home' && /Michael/.test(st.chip), 'test browser starts on Home with the player chip reading Michael');
   ok(st.user.join() === 'Old song' && st.log === 1 && st.lat === 23 && st.lv && st.set === 1, 'Michael keeps his songs, played log, latency, levels and setlist');
-  const rawSame = await page.evaluate(o => Object.keys(o).filter(k => k !== 'drumhero.play.v2').every(k => localStorage.getItem(k) === o[k]), old);
-  ok(rawSame, 'the old storage keys are left exactly as they were');
+  // V2: the songs move from localStorage to IndexedDB (same content); every other old key is left exactly as it was.
+  const rawSame = await page.evaluate(o => Object.keys(o).filter(k => k !== 'drumhero.play.v2').every(k => BIG(k) ? JSON.stringify(store.get(k, null)) === o[k] && localStorage.getItem(k) === null : localStorage.getItem(k) === o[k]), old);
+  ok(rawSame, 'the old storage keys are left exactly as they were (songs moved to IndexedDB unchanged)');
   const jo = await page.evaluate(() => JSON.parse(localStorage.getItem('drumhero.u.joshua.play.v2')));
   ok(jo && jo.latency === 23 && jo.padSounds === true && !jo.lvBy, 'Joshua starts with the kit settings (latency, pad sounds) but no progress');
   await shot(page, 'k1-home');

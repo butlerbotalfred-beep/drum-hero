@@ -44,3 +44,4 @@ game/index.prev-*.html
 v2/game/backups/
 v2/game/lessons/
 v2/game/server.log
+v2/dist/

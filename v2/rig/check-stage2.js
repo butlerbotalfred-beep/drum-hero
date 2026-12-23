@@ -209,9 +209,9 @@ async function m5() {
   const last = a.stars[a.stars.length - 1], firstS = a.stars[0];
   const rising = a.stars.some(s => s[0] > firstS[0] || s[1] > firstS[1]);
   check('5.5', 'the star meter fills during the song and ends on the star count Results shows', rising && last[2] && last[0] === a.resStars && last[1] === 0 && a.resStars === a.lr, { first: firstS, last, results: a.resStars });
-  // 5.6 timing windows 35, 75, 120 ms, either side
+  // 5.6 timing windows 35, 60, 85 ms (Medium, the default level since build 17df0693), either side
   const win = {};
-  for (const off of [-34, 34, -36, 36, -74, 74, -76, 76, -119, 119, -121, 121]) {
+  for (const off of [-34, 34, -36, 36, -59, 59, -61, 61, -84, 84, -86, 86]) {
     await page.evaluate(() => { if (!chartById('u-win')) userCharts.push({ id: 'u-win', title: 'Windows', pack: 'My songs', user: true, ts: '4/4', pulses: 4, sub: 1, bpm: 120, bars: 2, notes: Array.from({ length: 8 }, (_, i) => ({ p: i, pad: 'snare', v: 90 })), sections: [{ name: 'A', bar: 0 }] }); });
     await r.start('u-win', { prefs: { dyn: 0 } });
     await page.evaluate(off => RT.play(null, off), off);
@@ -221,8 +221,8 @@ async function m5() {
   }
   const one = (off, k) => Object.keys(win[off]).length === 1 && win[off][k] === 8;
   const winConst = await page.evaluate(() => WIN);
-  check('5.6', 'timing windows are 35, 75 and 120 ms: 34 is Perfect, 36 and 74 Good, 76 and 119 OK, 121 a miss, early and late alike',
-    winConst.perfect === 35 && winConst.good === 75 && winConst.ok === 120 && one(-34, 'perfect') && one(34, 'perfect') && one(-36, 'good') && one(36, 'good') && one(-74, 'good') && one(74, 'good') && one(-76, 'ok') && one(76, 'ok') && one(-119, 'ok') && one(119, 'ok') && one(-121, 'miss') && one(121, 'miss'), win);
+  check('5.6', 'timing windows are 35, 60 and 85 ms: 34 is Perfect, 36 and 59 Good, 61 and 84 OK, 86 a miss, early and late alike',
+    winConst.perfect === 35 && winConst.good === 60 && winConst.ok === 85 && one(-34, 'perfect') && one(34, 'perfect') && one(-36, 'good') && one(36, 'good') && one(-59, 'good') && one(59, 'good') && one(-61, 'ok') && one(61, 'ok') && one(-84, 'ok') && one(84, 'ok') && one(-86, 'miss') && one(86, 'miss'), win);
   // 5.2 and 5.3: what each effect looks like
   await r.start('rud1');
   const looks = await page.evaluate(() => {
@@ -323,8 +323,8 @@ async function m6() {
     const iv = setInterval(() => { const t = document.getElementById('countNum').textContent; if (t && seen[seen.length - 1] !== t) seen.push(t); if (performance.now() - g.start > g.countTo + 200) { clearInterval(iv); o.seen = seen;
       o.pre = RT.clicks.filter(c => c.t - g.start >= g.countFrom - 2 && c.t - g.start < g.countTo - 2).map(c => Math.round(c.t - g.start - g.countFrom)).slice(-g.countBeats); done(o); } }, 8); }));
   check('6.2', 'Space pauses within 100 ms: the run is paused, the highway stops, the pause menu is up', p1.ms !== null && p1.ms < 100 && p1.menu && frozen.frame === frozen2.frame, { ms: p1.ms, frames: [frozen.frame, frozen2.frame] });
-  check('6.3', 'the pause menu offers Resume, Restart, Slower, Faster, Loop, Click and Quit, has one focus and a pad legend, and pads move it (kick does nothing)',
-    p1.items.join() === 'Resume,Restart,Slower,Faster,Loop,Ramp off,Click ×1,Quit' && lookP.focusCount === 1 && lookP.focusInView && /Resume/.test(lookP.focusText) && frozen2.legend.length >= 3 && frozen2.legend.length <= 5 && f1 === 'Restart' && f1b === 'Restart' && f2 === 'Resume' && frozen2.line === 'Paused', { items: p1.items, legend: frozen2.legend, f1, f2 });
+  check('6.3', 'the pause menu offers Resume, Restart, Slower, Faster, Loop, Ramp, Click and Quit, has one focus and a pad legend, and pads move it (kick does nothing)',
+    /^Resume,Restart,Slower,Faster,Loop,Ramp (on|off),Click (×\d|off),Quit$/.test(p1.items.join()) && lookP.focusCount === 1 && lookP.focusInView && /Resume/.test(lookP.focusText) && frozen2.legend.length >= 3 && frozen2.legend.length <= 5 && f1 === 'Restart' && f1b === 'Restart' && f2 === 'Resume' && frozen2.line === 'Paused', { items: p1.items, legend: frozen2.legend, f1, f2 });
   check('6.4', 'Resume goes back to the start of the bar the pause fell in and counts in for one bar; what was played in that bar is taken back',
     !res.paused && Math.abs(res.countTo - before.barT) < 1 && before.barT <= before.pauseT && before.pauseT - before.barT < before.beat * 4 + 1 && Math.abs((res.countTo - res.countFrom) - before.beat * 4) < 2 && res.songT0 <= res.countFrom + 1 && res.undone === 0 && before.inBar > 0 && res.seen.join() === '1,2,3,4' && res.pre.length === 4 && res.pre.every((t, i) => Math.abs(t - i * before.beat) <= 3),
     { before, res });

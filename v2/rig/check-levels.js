@@ -8,7 +8,8 @@ let fails = 0;
 const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 
 async function playLevel(page, chart, { skipEvery = 0, offsetMs = 0, quitAfterPasses = 0 } = {}) {
-  await page.evaluate(id => { if (game) stopGame(false); padLockUntil = 0; openReady(id, { back: 'home' }); prefs.backing = 'off'; savePrefs(); rd.mode = 'build'; rdUi.i = 0; screenApi.ready.render(); }, chart);
+  await page.evaluate(id => { window.__robot.cancel(); if (game) stopGame(false);   // V2 counts extra hits, so hits still queued from the run before must not land in this one
+    padLockUntil = 0; openReady(id, { back: 'home' }); prefs.backing = 'off'; savePrefs(); rd.mode = 'build'; rdUi.i = 0; screenApi.ready.render(); }, chart);
   await page.waitForTimeout(200);
   const before = await page.evaluate(() => runLog.length);
   await robot.pad(page, 'snare', 90, 0);
